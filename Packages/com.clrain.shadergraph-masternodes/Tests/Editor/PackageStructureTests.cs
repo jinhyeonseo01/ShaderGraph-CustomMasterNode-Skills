@@ -40,6 +40,9 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
         [TestCase("Runtime/Materials/PhysicalMaterial3DsMax/PhysicalMaterial3DsMax.shadergraph")]
         [TestCase("Runtime/Materials/ArnoldStandardSurface/ArnoldStandardSurface.shadergraph")]
         [TestCase("Shaders/AutodeskInteractive/AutodeskInteractive.shadergraph")]
+        [TestCase("Runtime/Materials/PhysicalMaterial3DsMax/PhysicalMaterial3DsMaxTransparent.shadergraph")]
+        [TestCase("Runtime/Materials/ArnoldStandardSurface/ArnoldStandardSurfaceTransparent.shadergraph")]
+        [TestCase("Shaders/AutodeskInteractive/AutodeskInteractiveMasked.shadergraph")]
         [TestCase("Shaders/AutodeskInteractive/AutodeskInteractiveTransparent.shadergraph")]
         public void StockUrpGraphsDoNotUseThisPackage(string graph)
         {

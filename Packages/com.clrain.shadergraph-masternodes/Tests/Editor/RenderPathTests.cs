@@ -57,7 +57,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             RenderSettings.ambientLight = new Color(0.05f, 0.05f, 0.05f);
             RenderSettings.reflectionIntensity = 0;
 
-            m_SceneLights = Array.FindAll(Object.FindObjectsByType<Light>(FindObjectsSortMode.None), l => l.enabled);
+            m_SceneLights = Array.FindAll(Object.FindObjectsByType<Light>(), l => l.enabled);
             foreach (var light in m_SceneLights) light.enabled = false;
 
             m_Camera = Create("Camera").AddComponent<Camera>();

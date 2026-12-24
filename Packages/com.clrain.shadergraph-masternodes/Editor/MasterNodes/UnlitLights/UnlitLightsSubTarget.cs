@@ -93,7 +93,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
                         pass.referenceName = "SHADERPASS_DEPTHNORMALSONLY";
                         pass.lightMode = "DepthNormalsOnly";
                         pass.validPixelBlocks = s_DepthNormalsBlocks;
-                        pass.keywords = pass.keywords.Without("_WRITE_SMOOTHNESS"); // There is no Smoothness block.
+                        pass.keywords = pass.keywords.Without("_WRITE_SMOOTHNESS", "_SCREENSPACEREFLECTIONS_OFF"); // There is no Smoothness block.
                         return pass;
 
                     default:

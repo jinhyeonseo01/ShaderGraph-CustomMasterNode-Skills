@@ -3,6 +3,14 @@
 URP Shader Graph에 나만의 마스터 노드를 추가하는 방법을 예제로 보여주는 패키지입니다.
 설치와 사용법은 [저장소 README](https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-Shadow)를 참고하세요.
 
+| 마스터 노드 | 보여주는 것 |
+|---|---|
+| Lit + Keywords | 순정 Lit 감싸기, 마스터 노드에서 `multi_compile` 키워드 주입 |
+| Unlit + Lights | 프래그먼트 함수 교체, 패스 제거와 수정. 그래프에서 모든 조명을 직접 계산 |
+| Custom Sprite Custom Lit | 1.x의 2D 예제. 아직 URP 복사본이며 이후 교체 예정 |
+
+만드는 메뉴: **Assets > Create > Shader Graph > URP**
+
 | 폴더 | 내용 |
 |---|---|
 | `Editor/Core` | 순정 마스터 노드를 감싸는 기반 클래스와 도구 |
