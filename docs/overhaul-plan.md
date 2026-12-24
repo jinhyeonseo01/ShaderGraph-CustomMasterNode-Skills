@@ -112,18 +112,19 @@ Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용
 | # | 마스터 노드 | 보여주는 것 |
 |---|---|---|
 | 1 | Lit + Keywords | 최소 감싸기, 타깃에서 키워드 주입 |
-| 2 | Unlit + Lights | 조명 키워드가 있는 Forward 전용 Unlit. 기존 대표 기능의 후속 |
-| 3 | Toon Lit | 프래그먼트 함수 교체, 설정 UI 추가 |
-| 4 | Toon Ramp | 마스터 스택에 새 블록 추가 (그림자 색, 램프) |
-| 5 | Outline Lit | 패스 추가 |
-| 6 | Supersampled Unlit | `.template` 교체. 그래프를 여러 번 평가해 평균을 냄 [미확인] |
-| 7 | Sprite + Main Light | 2D 스프라이트에 3D 메인 라이트와 그림자 |
+| 2 | Lit + Custom Passes | 패스마다 자체 HLSL로 교체 |
+| 3 | Unlit + Lights | Unlit에 조명 키워드를 직접 주입, Forward 전용으로 변경. 기존 대표 기능의 후속 |
+| 4 | Lit + Toon Lighting | URP 프래그먼트 함수 안의 조명 계산만 교체, 설정 UI 추가 |
+| 5 | Lit + Custom Blocks | 마스터 스택에 새 블록 추가 (그림자 색, 경계, 부드러움) |
+| 6 | Lit + Outline Pass | 패스, 머티리얼 속성, 자체 인스펙터 추가 |
+| 7 | Unlit + Custom Template | `.template` 교체. 그래프를 여러 번 평가해 평균을 냄 **[실측]** |
+| 8 | Sprite + Main Light | 2D 스프라이트에 3D 메인 라이트와 그림자 |
 
 화면에 나오는 이름에는 모두 `CustomMasterNode - `를 붙여, URP 기본 항목이 아니라 추가된 샘플임을 알 수 있게 한다. 접두사는 `SampleName.Prefix`에서 관리한다.
 
-별도 노드 예제로 **Keyword Node**(노드에서 multi_compile 주입)를 둔다. 1~5번과 7번은 `GraphTemplates`에도 넣어 새 그래프 창에서 바로 고를 수 있게 한다.
+별도 노드 예제로 **Keyword Switch**(노드에서 multi_compile 주입)를 둔다. 예제는 `GraphTemplates`에도 넣어 새 그래프 창에서 바로 고를 수 있게 한다.
 
-7번은 Universal Renderer 전용으로 한다. 2D Renderer는 메인 라이트와 그림자를 제공하지 않아 지금 2D 예제 씬이 어둡게 나온다 **[실측]**. 씬 카메라의 렌더러도 함께 바꾼다.
+8번은 Universal Renderer 전용으로 한다. 2D Renderer는 메인 라이트와 그림자를 제공하지 않아 지금 2D 예제 씬이 어둡게 나온다 **[실측]**. 씬 카메라의 렌더러도 함께 바꾼다.
 
 ## 6. 작업 순서
 
@@ -135,24 +136,38 @@ Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용
 | 1 | 구조 정리: `Packages/`로 이동, 이름·설명 교체, 죽은 파일 삭제, 경로·GUID·의존성 수정 | 기존 그래프 7개가 수정 전과 같게 컴파일되고 렌더링됨 |
 | 2 | 검증 도구: 셰이더 컴파일 테스트, 렌더링 경로별 비교 테스트 | 지금의 Forward+ / Deferred 문제를 테스트가 잡아냄 |
 | 3 | 조명 노드 전면 수정, `Additional Lights` 추가 | 먼 조명 8개를 추가해도 색이 변하지 않음 |
-| 4 | 감싸기 기반 클래스 + 예제 1, 2. 기존 Lit·Unlit을 옮기고 복사본 삭제 | 옛 그래프의 설정 유지, 네 가지 경로에서 정상 |
-| 5 | 예제 3, 4, 5 | 각 예제가 네 가지 경로에서 정상 |
-| 6 | 예제 6, 7과 Keyword Node | 위와 같음 |
+| 4 | 감싸기 기반 클래스 + 예제 1, 3. 기존 Lit·Unlit을 옮기고 복사본 삭제 | 옛 그래프의 설정 유지, 네 가지 경로에서 정상 |
+| 5 | 예제 2, 4, 5, 6 | 각 예제가 네 가지 경로에서 정상 |
+| 6 | 예제 7, 8과 Keyword Switch | 위와 같음 |
 | 7 | 그래프 템플릿, 예제 씬, 가이드 문서, Skill, README | 문서만 보고 새 마스터 노드를 하나 만들 수 있음 |
 
 2단계를 노드 수정보다 앞에 둔 이유는, 지금 확인된 버그를 먼저 테스트로 만들어 두면 고쳤는지와 다시 망가졌는지를 바로 알 수 있어서다.
 
 ### 진행 상황
 
-0~4단계 완료. 테스트 전체 통과. 다음은 5단계.
+0~6단계 완료. 테스트 전체 통과. 다음은 7단계. 8번 예제의 2D 씬 렌더러 교체는 7단계의 예제 씬 작업에서 한다.
 
 구현하면서 새로 알게 된 것:
 
 - **순정 그래프가 우리 셰이더로 바뀌던 버그 [실측].** 옛 SubTarget이 `ILegacyTarget`을 구현해서, 옛 형식으로 저장된 URP 순정 그래프 7개(Autodesk Interactive, Arnold, 3ds Max)가 Custom Unlit으로 변환되었다. 예제에서는 `ILegacyTarget`을 구현하지 않는다.
 - **투명 Unlit이 너무 밝던 버그.** Lit 기본값인 Preserve Specular는 셰이더가 색에 알파를 곱해 두었다고 가정하는데, Unlit은 곱하지 않는다. 항상 끈다. 순정 Unlit과 픽셀까지 같아졌다 **[실측]**.
-- **Unlit + Lights는 순정 Unlit이 아니라 Lit을 감싼다.** 순정 Unlit은 활성 SubTarget이 자기 자신인지 검사하므로 감쌀 수 없다.
+- **Unlit + Lights는 순정 Unlit이 아니라 Lit을 감싼다.** 조명 관련 정의와 키워드가 Lit에 이미 갖춰져 있기 때문이다. 순정 Unlit도 감쌀 수 있다. 자기 클래스일 때만 넣는 데칼·SSAO 정의만 직접 추가하면 되고, 7번 예제가 그렇게 한다 **[실측]**.
 - **C# 없이 노드를 만드는 방법.** Shader Graph 17.7은 HLSL 함수에 주석을 달아 노드로 노출하는 기능을 제공한다. 저장된 그래프가 클래스 이름으로 노드를 찾으므로 기존 노드는 C#으로 유지하고, 7단계 가이드에서 두 방법을 비교한다.
 - **VFX Graph 연동 [미확인].** 이 프로젝트에 VFX Graph가 없어 해당 코드(`HAS_VFX_GRAPH`)는 컴파일해 보지 못했다.
+
+### 빌드 템플릿을 어디까지 바꿀 수 있나
+
+| 대상 | 가능 여부 | 방법 |
+|---|---|---|
+| 패스 하나의 뼈대 (`ShaderPass.template`) | 가능. 쉬움 **[실측]** | `PassDescriptor.passTemplatePath`에 자체 파일 지정 |
+| 공용 조각 (`SharedCode.template.hlsl` 등) | 가능. 쉬움 [코드] | `sharedTemplateDirectories` 맨 뒤에 자체 폴더 추가. 뒤쪽 폴더를 먼저 찾으므로 같은 이름의 파일이 URP 것을 대신한다 |
+| 템플릿에 자체 치환 자리 추가 | 가능 **[실측]** | `additionalCommands`에 이름과 내용을 넣고 템플릿에 `$splice(이름)` 작성 |
+| `Shader`, `Properties`, `SubShader` 바깥 틀 | 템플릿이 없음 [코드] | `Generator.cs`가 코드로 쓴다. 태그와 패스 목록 같은 값은 `SubShaderDescriptor`로 바꾼다 |
+| 노드 썸네일 (`PreviewTarget`, `PassMesh.template`) | 패키지 수정 필요 [코드] | `Generator.cs`가 `PreviewTarget`을 직접 생성한다. 메인 프리뷰는 우리 SubShader를 쓰므로 해당 없음 |
+
+`Targets/BuiltIn` 폴더의 템플릿은 Built-in 파이프라인용이다. URP는 자기 패키지의 `Editor/ShaderGraph/Templates`를 쓴다.
+
+비용은 유지 보수다. 템플릿은 일부만 덮어쓸 수 없어 파일을 통째로 복사해야 하고, URP가 바뀌면 따라가야 한다. HLSL include 교체나 키워드 주입으로 되는 일은 템플릿을 바꾸지 않는다.
 
 ## 7. 기존 사용자 영향
 

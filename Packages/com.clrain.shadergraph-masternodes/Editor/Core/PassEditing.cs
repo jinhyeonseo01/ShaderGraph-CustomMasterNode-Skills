@@ -67,6 +67,15 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
             return result;
         }
 
+        /// <summary>
+        /// Drops what Lit needs to compute light. What stays are the keywords for the settings of the target and of
+        /// the material, such as alpha clipping, and for fog.
+        /// </summary>
+        public static KeywordCollection WithoutLighting(this KeywordCollection keywords) => keywords.Where(keyword =>
+            keyword.definition == KeywordDefinition.ShaderFeature && keyword.referenceName != "_SCREENSPACEREFLECTIONS_OFF" ||
+            keyword.displayName == CoreKeywordDescriptors.LODFadeCrossFade.displayName ||
+            keyword.displayName == CoreKeywordDescriptors.FogMode.displayName);
+
         /// <summary>Adds a plain "#define NAME 1".</summary>
         public static DefineCollection With(this DefineCollection defines, string name)
         {

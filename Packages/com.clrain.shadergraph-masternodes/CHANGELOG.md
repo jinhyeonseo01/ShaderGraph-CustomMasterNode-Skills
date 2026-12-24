@@ -9,11 +9,14 @@
 - Custom Lit is now **Lit + Keywords** and Custom Unlit is now **Unlit + Lights**. Both wrap URP's Lit instead of copying it. Existing graphs open with their settings.
 - Master nodes, menu items and light nodes start with `CustomMasterNode - `.
 - The light nodes no longer apply SSAO by themselves. Use the Ambient Occlusion node, or Default SSAO of Unlit + Lights.
+- Sprite Custom Lit is now **Sprite + Main Light** and wraps URP's Sprite Lit. Existing graphs open with their settings.
 - Additional Light returns black when there are fewer lights than its index.
 - Matching Light Layer takes the Layer Match output of the light nodes (0 or 1) instead of a layer mask.
 
 ### Added
 - `WrapperSubTarget`, `PassEditing` and `MasterNodeMenu` to build master nodes from URP's own.
+- Master nodes: **Lit + Custom Passes**, **Lit + Toon Lighting**, **Lit + Custom Blocks**, **Lit + Outline Pass** and **Unlit + Custom Template**.
+- Keyword Switch node, which declares a `multi_compile` keyword from a node.
 - Extra Keywords in Lit + Keywords: `multi_compile` keywords without a Blackboard keyword.
 - Additional Lights node, which adds up every light and works in Forward+.
 - Tests for compilation, rendering paths and package structure.

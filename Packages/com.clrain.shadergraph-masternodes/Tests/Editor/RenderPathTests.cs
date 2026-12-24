@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -23,8 +24,14 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
         const string k_CustomPassesNoRim = "Lit Custom Passes Without Rim";
         const string k_TestGraphs = "Packages/com.clrain.shadergraph-masternodes/Tests/Editor/Graphs/";
 
+        const string k_Outline = "Custom Outline Material";
+        const string k_Template = "Custom Template Material";
+        const string k_TemplateOff = "Unlit Custom Template Off";
+        const string k_UrpUnlit = "URP Unlit Pattern";
+
         // The first entry is URP's own Lit, which shows that the setup itself is comparable.
-        static readonly string[] s_Materials = { "URP Lit Material", "Custom Lit Material", "Custom Unlit Material", k_CustomPasses, k_Version1, k_CustomPassesNoRim };
+        static readonly string[] s_LitMaterials = { "URP Lit Material", "Custom Lit Material", "Custom Unlit Material", k_CustomPasses, k_Version1, k_CustomPassesNoRim, "Custom Toon Material", "Custom Blocks Material", k_Outline };
+        static readonly string[] s_Materials = s_LitMaterials.Concat(new[] { k_Template, k_TemplateOff, k_UrpUnlit }).ToArray();
         static readonly RenderingMode[] s_OtherPaths = { RenderingMode.ForwardPlus, RenderingMode.Deferred, RenderingMode.DeferredPlus };
 
         const int k_Size = 128;
@@ -77,6 +84,13 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
                     ? Keep(new Material(testGraph))
                     : AssetDatabase.LoadAssetAtPath<Material>($"Assets/Examples/Materials/{s_Materials[i]}.mat");
                 if (material == null) Assert.Ignore("Example materials are only part of the repository, not of the package.");
+                if (s_Materials[i] == k_Outline)
+                {
+                    // The default outline is thinner than a pixel of these small images, and black like the background.
+                    material = Keep(new Material(material));
+                    material.SetFloat("_OutlineWidth", 20);
+                    material.SetColor("_OutlineColor", Color.magenta);
+                }
                 var sphere = Keep(GameObject.CreatePrimitive(PrimitiveType.Sphere));
                 sphere.transform.position = new Vector3(i * k_Spacing, 0, 0);
                 sphere.GetComponent<Renderer>().sharedMaterial = material;
@@ -96,8 +110,8 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             // In view of the camera but out of reach of the spheres. Close to the camera, so that they come
             // before the lights of the spheres in the light list of the scene.
             m_FarLights = Create("Far lights");
-            for (int i = 0; i < 8; i++)
-                AddPointLight(m_FarLights.transform, new Vector3(i % s_Materials.Length * k_Spacing, 0, -8 - i * 0.1f), Color.white, 5, 10);
+            for (int i = 0; i < s_Materials.Length; i++)
+                AddPointLight(m_FarLights.transform, new Vector3(i * k_Spacing, 0, -8 - i * 0.1f), Color.white, 5, 10);
             m_FarLights.SetActive(false);
         }
 
@@ -149,9 +163,36 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             Assert.Greater(Difference(k_Size * 73 / 100).b, 0.1f);
         }
 
+        [Test]
+        public void OutlineSurroundsUrpLit([Values] RenderingMode path)
+        {
+            var images = Render(path, false);
+            Compare(images[Index("Custom Lit Material")], images[Index(k_Outline)], 0.002f);
+
+            // The radius of the sphere is a quarter of the image.
+            Color pixel = images[Index(k_Outline)][k_Size / 2 * k_Size + k_Size * 3 / 4 + 1];
+            Assert.Greater(Mathf.Min(pixel.r, pixel.b) - pixel.g, 0.5f, $"The outline is missing: {pixel}");
+        }
+
+        [Test]
+        public void OwnTemplateWithoutSupersamplingEqualsUrpUnlit([Values] RenderingMode path)
+        {
+            var images = Render(path, false);
+            Compare(images[Index(k_UrpUnlit)], images[Index(k_TemplateOff)], 0.002f);
+        }
+
+        // The pattern of the graph is black and white. Only averaging makes gray.
+        [Test]
+        public void SupersamplingSmoothsThePattern([Values] RenderingMode path)
+        {
+            var images = Render(path, false);
+            int Gray(string material) => images[Index(material)].Count(c => c.g > 0.2f && c.g < 0.8f);
+            Assert.Greater(Gray(k_Template), Gray(k_TemplateOff) * 3);
+        }
+
         // Guards the tests above against comparing images in which the lights do nothing.
         [Test]
-        public void IsLit([ValueSource(nameof(s_Materials))] string material)
+        public void IsLit([ValueSource(nameof(s_LitMaterials))] string material)
         {
             var pixels = Render(RenderingMode.Forward, false)[Index(material)];
             Color left = pixels[k_Size / 2 * k_Size + k_Size * 32 / 100], right = pixels[k_Size / 2 * k_Size + k_Size * 68 / 100];

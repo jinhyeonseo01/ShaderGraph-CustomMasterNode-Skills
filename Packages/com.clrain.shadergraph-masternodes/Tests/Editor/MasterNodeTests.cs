@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -28,7 +29,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
 
         static string LightMode(ShaderData.Pass pass) => pass.FindTagValue(new UnityEngine.Rendering.ShaderTagId("LightMode")).name;
 
-        static ShaderData.Pass Find(ShaderData.Subshader subshader, string lightMode) => Passes(subshader).Single(p => LightMode(p) == lightMode);
+        static ShaderData.Pass Find(ShaderData.Subshader subshader, string lightMode) => Passes(subshader).Single(p => string.Equals(LightMode(p), lightMode, System.StringComparison.OrdinalIgnoreCase));
 
         [Test]
         public void LitKeywordsHasThePassesOfUrpLit()
@@ -53,6 +54,61 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             var subshader = Load(k_ExampleGraphs + "Custom Lit Passes Shader.shadergraph");
             foreach (var (lightMode, file) in new[] { ("UniversalForward", "ForwardPass"), ("UniversalGBuffer", "GBufferPass"), ("Universal2D", "Universal2DPass") })
                 StringAssert.Contains($"ShaderLibrary/LitCustomPasses/{file}.hlsl", Find(subshader, lightMode).SourceCode);
+        }
+
+        [Test]
+        public void OwnTemplateIsUsedInTheForwardPassOnly()
+        {
+            var subshader = Load(k_ExampleGraphs + "Custom Template Shader.shadergraph");
+            var withTemplate = Passes(subshader).Where(p => p.SourceCode.Contains("#define SUPERSAMPLING_COUNT 8")).Select(p => p.Name);
+            CollectionAssert.AreEqual(new[] { "Unlit" }, withTemplate);
+        }
+
+        // The template starts as a copy, so an update of URP can add something that it does not have.
+        [Test]
+        public void OwnTemplateHasTheCommandsOfUrp()
+        {
+            static string[] Commands(string path) => Regex.Matches(File.ReadAllText(Path.GetFullPath(path)), @"^.*\$.*$", RegexOptions.Multiline).Select(m => m.Value.Trim()).ToArray();
+            var own = Commands("Packages/com.clrain.shadergraph-masternodes/Editor/MasterNodes/UnlitTemplate/Templates/SupersampledPass.template");
+            var urp = Commands("Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/Templates/ShaderPass.template");
+            CollectionAssert.IsNotEmpty(urp);
+            CollectionAssert.IsSubsetOf(urp, own);
+        }
+
+        [Test]
+        public void ToonIsNotInTheGBuffer([Values("Custom Toon Shader", "Custom Blocks Shader")] string graph)
+        {
+            var lightModes = Passes(Load(k_ExampleGraphs + graph + ".shadergraph")).Select(LightMode).ToArray();
+            CollectionAssert.Contains(lightModes, "UniversalForwardOnly");
+            CollectionAssert.Contains(lightModes, "DepthNormalsOnly");
+            CollectionAssert.DoesNotContain(lightModes, "UniversalGBuffer");
+        }
+
+        [Test]
+        public void CustomBlocksReachTheShader()
+        {
+            var code = Find(Load(k_ExampleGraphs + "Custom Blocks Shader.shadergraph"), "UniversalForwardOnly").SourceCode;
+            foreach (var block in new[] { "ShadeColor", "ShadeThreshold", "ShadeSoftness" })
+                StringAssert.Contains($"surface.{block} =", code);
+        }
+
+        // In a graph of URP's own Unlit, to show that the node does not depend on our master nodes.
+        [Test]
+        public void KeywordSwitchDeclaresItsKeyword()
+        {
+            var subshader = Load(k_ExampleGraphs + "Custom Keyword Node Shader.shadergraph", out var shader);
+            const string pragma = "#pragma multi_compile _ CUSTOM_KEYWORD_NODE_ON";
+            StringAssert.Contains(pragma, subshader.GetPass(0).SourceCode);
+            StringAssert.DoesNotContain(pragma, Find(subshader, "ShadowCaster").SourceCode);
+            Assert.IsTrue(shader.keywordSpace.FindKeyword("CUSTOM_KEYWORD_NODE_ON").isValid);
+        }
+
+        [Test]
+        public void SpriteMainLightAddsKeywordsAndShadow()
+        {
+            var subshader = Load(k_ExampleGraphs + "2D/Custom 2D Shader.shadergraph");
+            StringAssert.Contains("_MAIN_LIGHT_SHADOWS_CASCADE", Find(subshader, "UniversalForward").SourceCode);
+            Assert.IsNotNull(Find(subshader, "ShadowCaster"));
         }
 
         // Without these the light nodes compile, but return no shadow or no light.

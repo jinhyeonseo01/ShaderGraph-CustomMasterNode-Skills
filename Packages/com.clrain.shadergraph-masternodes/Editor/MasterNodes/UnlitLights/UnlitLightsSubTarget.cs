@@ -3,7 +3,6 @@ using System;
 using UnityEditor.ShaderGraph;
 using UnityEngine;
 using UnityEngine.UIElements;
-using static Unity.Rendering.Universal.ShaderUtils;
 
 namespace UnityEditor.Rendering.Universal.ShaderGraph
 {
@@ -13,7 +12,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
     /// own, UnlitLightsPass.hlsl. Build the lighting in the graph with the nodes under Input/Lighting.
     /// </summary>
     [FormerName("UnityEditor.Rendering.Universal.ShaderGraph.UniversalCustomSubTarget")]
-    sealed class UnlitLightsSubTarget : WrapperSubTarget<UniversalLitSubTarget>
+    sealed class UnlitLightsSubTarget : ForwardOnlyLitSubTarget
     {
         static readonly GUID kSourceCodeGuid = new GUID("ff151000727f5c6438e9c0c5612881fb"); // UnlitLightsSubTarget.cs
 
@@ -94,59 +93,30 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
         // Version 3 moved the Lit settings into the inner SubTarget.
         public override int latestVersion => 3;
 
-        // The material inspector and keyword setup of Lit, because the shader has the keywords of Lit.
-        protected override ShaderID shaderID => ShaderID.SG_Lit;
-
         public override void Setup(ref TargetSetupContext context)
         {
             context.AddAssetDependency(kSourceCodeGuid, AssetCollection.Flags.SourceDependency);
             base.Setup(ref context);
         }
 
-        // Keywords that Lit adds for the settings of the target and of the material, not for its lighting.
-        static bool IsSurfaceSetting(KeywordDescriptor keyword) =>
-            keyword.definition == KeywordDefinition.ShaderFeature && keyword.referenceName != "_SCREENSPACEREFLECTIONS_OFF" ||
-            keyword.displayName == CoreKeywordDescriptors.LODFadeCrossFade.displayName ||
-            keyword.displayName == CoreKeywordDescriptors.FogMode.displayName;
-
-        protected override SubShaderDescriptor Modify(SubShaderDescriptor subShader)
+        protected override PassDescriptor ModifyForward(PassDescriptor pass)
         {
-            subShader.customTags = subShader.customTags.Replace(UniversalTarget.kLitMaterialTypeTag, UniversalTarget.kUnlitMaterialTypeTag);
+            pass.displayName = "Unlit + Lights";
+            pass.referenceName = "SHADERPASS_UNLIT";
+            pass.validPixelBlocks = s_FragmentBlocks;
+            pass.requiredFields = s_ForwardFields;
+            pass.includes = pass.includes.Replace("PBRForwardPass.hlsl", PackagePaths.ShaderLibrary + "UnlitLightsPass.hlsl");
+            pass.keywords = pass.keywords.WithoutLighting().With(s_LightKeywords);
+            if (m_DefaultSSAO)
+                pass.defines = pass.defines.With("UNLIT_LIGHTS_DEFAULT_SSAO");
+            return pass;
+        }
 
-            return subShader.EditPasses(pass =>
-            {
-                switch (pass.lightMode)
-                {
-                    case "UniversalForward":
-                        // ForwardOnly is also drawn in Deferred, after the lights of the GBuffer.
-                        pass.displayName = "Unlit + Lights";
-                        pass.referenceName = "SHADERPASS_UNLIT";
-                        pass.lightMode = "UniversalForwardOnly";
-                        pass.validPixelBlocks = s_FragmentBlocks;
-                        pass.requiredFields = s_ForwardFields;
-                        pass.includes = pass.includes.Replace("PBRForwardPass.hlsl", PackagePaths.ShaderLibrary + "UnlitLightsPass.hlsl");
-                        pass.keywords = pass.keywords.Where(IsSurfaceSetting).With(s_LightKeywords);
-                        if (m_DefaultSSAO)
-                            pass.defines = pass.defines.With("UNLIT_LIGHTS_DEFAULT_SSAO");
-                        return pass;
-
-                    case "UniversalGBuffer":
-                        // The GBuffer has no room for a finished color: Deferred would light it again.
-                        return null;
-
-                    case "DepthNormals":
-                        // Objects outside the GBuffer need the ForwardOnly name here as well, or Deferred skips them.
-                        pass.displayName = "DepthNormalsOnly";
-                        pass.referenceName = "SHADERPASS_DEPTHNORMALSONLY";
-                        pass.lightMode = "DepthNormalsOnly";
-                        pass.validPixelBlocks = s_DepthNormalsBlocks;
-                        pass.keywords = pass.keywords.Without("_WRITE_SMOOTHNESS", "_SCREENSPACEREFLECTIONS_OFF"); // There is no Smoothness block.
-                        return pass;
-
-                    default:
-                        return pass;
-                }
-            });
+        protected override PassDescriptor ModifyDepthNormals(PassDescriptor pass)
+        {
+            pass.validPixelBlocks = s_DepthNormalsBlocks;
+            pass.keywords = pass.keywords.Without("_WRITE_SMOOTHNESS", "_SCREENSPACEREFLECTIONS_OFF"); // There is no Smoothness block.
+            return pass;
         }
 
         // Lit's blocks without those that only describe how a surface reflects light.
@@ -164,18 +134,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
 
         public override void GetPropertiesGUI(ref TargetPropertyGUIContext context, Action onChange, Action<string> registerUndo)
         {
-            target.AddDefaultMaterialOverrideGUI(ref context, onChange, registerUndo);
-            target.AddDefaultSurfacePropertiesGUI(ref context, onChange, registerUndo, showReceiveShadows: true);
-
-            context.AddProperty("Fragment Normal Space", new EnumField(NormalDropOffSpace.Tangent) { value = inner.normalDropOffSpace }, evt =>
-            {
-                if (Equals(inner.normalDropOffSpace, evt.newValue))
-                    return;
-
-                registerUndo("Change Fragment Normal Space");
-                inner.normalDropOffSpace = (NormalDropOffSpace)evt.newValue;
-                onChange();
-            });
+            base.GetPropertiesGUI(ref context, onChange, registerUndo);
 
             const string tooltip = "Darkens Base Color by screen space ambient occlusion. Turn it off when the graph uses the Ambient Occlusion node.";
             context.AddProperty("Default SSAO", tooltip, 0, new Toggle { value = m_DefaultSSAO }, evt =>
