@@ -97,9 +97,6 @@ Packages/com.clrain.shadergraph-masternodes/
 │  ├─ MasterNodes/     예제 하나당 폴더 하나
 │  └─ Nodes/           조명 노드
 ├─ ShaderLibrary/      HLSL (패스, 조명 함수)
-├─ PassTemplates/      교체용 .template
-├─ GraphTemplates/     새 그래프 창에 나타나는 시작용 그래프
-├─ Documentation~/     단계별 가이드
 └─ Tests/Editor/       별도 asmdef, 공개 API만 사용
 Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용)
 .claude/skills/        마스터 노드 제작 Skill
@@ -122,7 +119,7 @@ Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용
 
 화면에 나오는 이름에는 모두 `CustomMasterNode - `를 붙여, URP 기본 항목이 아니라 추가된 샘플임을 알 수 있게 한다. 접두사는 `SampleName.Prefix`에서 관리한다.
 
-별도 노드 예제로 **Keyword Switch**(노드에서 multi_compile 주입)를 둔다. 예제는 `GraphTemplates`에도 넣어 새 그래프 창에서 바로 고를 수 있게 한다.
+별도 노드 예제로 **Keyword Switch**(노드에서 multi_compile 주입)를 둔다.
 
 8번은 Universal Renderer 전용으로 한다. 2D Renderer는 메인 라이트와 그림자를 제공하지 않아 지금 2D 예제 씬이 어둡게 나온다 **[실측]**. 씬 카메라의 렌더러도 함께 바꾼다.
 
@@ -139,7 +136,7 @@ Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용
 | 4 | 감싸기 기반 클래스 + 예제 1, 3. 기존 Lit·Unlit을 옮기고 복사본 삭제 | 옛 그래프의 설정 유지, 네 가지 경로에서 정상 |
 | 5 | 예제 2, 4, 5, 6 | 각 예제가 네 가지 경로에서 정상 |
 | 6 | 예제 7, 8과 Keyword Switch | 위와 같음 |
-| 7 | 그래프 템플릿, 예제 씬, 가이드 문서, Skill, README | 문서만 보고 새 마스터 노드를 하나 만들 수 있음 |
+| 7 | 예제 씬, 가이드 문서, Skill, README | 문서만 보고 새 마스터 노드를 하나 만들 수 있음 |
 
 2단계를 노드 수정보다 앞에 둔 이유는, 지금 확인된 버그를 먼저 테스트로 만들어 두면 고쳤는지와 다시 망가졌는지를 바로 알 수 있어서다.
 
@@ -147,7 +144,9 @@ Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용
 
 0~6단계 완료. 테스트 전체 통과. 7단계는 예제 씬, Skill, README를 마쳤다. 가이드 문서는 Skill의 참고 문서가 겸한다.
 
-남은 것: `GraphTemplates`(새 그래프 창의 시작용 그래프), 8번 예제의 2D 씬 렌더러 교체.
+남은 것: 8번 예제의 2D 씬 렌더러 교체.
+
+- **그래프 템플릿은 넣지 않는다.** 설치한 프로젝트의 새 그래프 창에 우리 항목이 섞이기 때문이다. 패키지에는 동작에 필요한 것만 둔다. 완성된 그래프는 `Assets/Examples`에서 볼 수 있다.
 
 - **Skill 검증 [실측].** 스타터를 `Assets`에 그대로 복사해 컴파일하고, 그래프를 만들어 모든 패스와 렌더링 결과를 확인했다.
 - **예제 씬은 Forward+를 쓴다.** `PC_Renderer`를 Forward에서 바꿨다. Forward는 오브젝트마다 추가 조명 수가 제한되어 샘플 비교가 어긋난다.
