@@ -70,6 +70,9 @@ CLAUDE.local.md
 # Installed by Unity's com.unity.pipeline package.
 /.agents/skills/unity-pipeline/
 
+# --- Working notes: plans stay on this machine -----------------------------
+/docs/*-plan.md
+
 # --- Operating systems ----------------------------------------------------
 .DS_Store
 Thumbs.db

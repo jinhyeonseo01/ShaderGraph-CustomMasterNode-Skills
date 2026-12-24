@@ -37,7 +37,7 @@ The skill itself is written in English.
 </details>
 
 > [!NOTE]
-> 2.0은 정식 출시 전입니다. 아래의 git 주소와 플러그인 설치는 이 버전이 기본 브랜치에 병합된 뒤부터 동작합니다. 남은 작업은 [개편 계획](./docs/overhaul-plan.md)에 있습니다.
+> 2.0은 정식 출시 전입니다. 아래의 git 주소와 플러그인 설치는 이 버전이 기본 브랜치에 병합된 뒤부터 동작합니다.
 
 ## 목차
 
@@ -227,7 +227,7 @@ sealed class MyLitSubTarget : WrapperSubTarget<UniversalLitSubTarget>
 | [`Assets/Examples`](./Assets/Examples) | 예제 씬, 그래프, 머티리얼 |
 | [`Assets/Tests`](./Assets/Tests) | 컴파일, 렌더링 경로, 패키지 구조 테스트 |
 | [`.claude/skills`](./.claude/skills) | AI 에이전트용 Skill |
-| [`docs`](./docs) | 개편 계획과 이미지 |
+| [`docs/images`](./docs/images) | README 이미지 |
 
 ## 알아둘 점
 
