@@ -2821,6 +2821,19 @@
 }
 
 {
+    "m_SGVersion": 2,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget",
+    "m_ObjectId": "75280828016544779d2d034fefe5a941",
+    "m_WorkflowMode": 1,
+    "m_NormalDropOffSpace": 0,
+    "m_ClearCoat": false,
+    "m_BlendModePreserveSpecular": false,
+    "m_ScreenSpaceReflections": true,
+    "m_ScreenSpaceReflectionsContributeTransparent": true,
+    "m_ReceiveFog": true
+}
+
+{
     "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.SaturateNode",
     "m_ObjectId": "75efaa01846e4620b016d351ea06999f",
@@ -2913,13 +2926,13 @@
 }
 
 {
-    "m_SGVersion": 2,
-    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalCustomSubTarget",
+    "m_SGVersion": 3,
+    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UnlitLightsSubTarget",
     "m_ObjectId": "79d639ba785a41529524c53f3f3b6824",
-    "m_WorkflowMode": 1,
-    "m_NormalDropOffSpace": 0,
-    "m_ClearCoat": false,
-    "m_BlendModePreserveSpecular": true
+    "m_Inner": {
+        "m_Id": "75280828016544779d2d034fefe5a941"
+    },
+    "m_DefaultSSAO": false
 }
 
 {
