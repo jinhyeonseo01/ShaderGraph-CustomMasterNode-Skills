@@ -35,6 +35,16 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             Assert.IsEmpty(unguarded);
         }
 
+        // Users have to be able to tell the samples from what URP ships.
+        [Test]
+        public void NamesInMenusStartWithTheSamplePrefix()
+        {
+            var names = Files("Editor", "*.cs").SelectMany(File.ReadLines).Where(line =>
+                line.Contains("[Title(") || line.Contains("[MenuItem(") || Regex.IsMatch(line, @"^\s+displayName = .*;")).ToArray();
+            Assert.IsNotEmpty(names);
+            Assert.IsEmpty(names.Where(line => !line.Contains("SampleName.Prefix + \"")));
+        }
+
         // A target that implements ILegacyTarget takes over URP's own graphs when they are upgraded from
         // the old master node format.
         [TestCase("Runtime/Materials/PhysicalMaterial3DsMax/PhysicalMaterial3DsMax.shadergraph")]

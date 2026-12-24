@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>Ambient light from light probes or the environment. Ignores lightmaps and Adaptive Probe Volumes: use Baked GI for those.</summary>
-    [Title("Input", "Lighting", "Ambient SampleSH")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Ambient SampleSH")]
     class AmbientSampleSHNode : LightingNode
     {
         public AmbientSampleSHNode()
         {
-            name = "Ambient SampleSH";
             synonyms = new[] { "probe", "spherical harmonics" };
         }
 

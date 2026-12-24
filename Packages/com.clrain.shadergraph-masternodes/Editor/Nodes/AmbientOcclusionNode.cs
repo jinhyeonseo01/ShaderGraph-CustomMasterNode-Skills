@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>Screen space ambient occlusion. Multiply direct light by Direct, and ambient light by Indirect.</summary>
-    [Title("Input", "Lighting", "Ambient Occlusion")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Ambient Occlusion")]
     class AmbientOcclusionNode : LightingNode
     {
         public AmbientOcclusionNode()
         {
-            name = "Ambient Occlusion";
             synonyms = new[] { "ssao" };
         }
 

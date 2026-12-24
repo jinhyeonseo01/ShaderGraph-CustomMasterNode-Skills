@@ -11,7 +11,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
 
         public UniversalCustomSpriteCustomLitSubTarget()
         {
-            displayName = "Custom Sprite Custom Lit";
+            displayName = SampleName.Prefix + "Sprite Custom Lit";
         }
 
         protected override ShaderUtils.ShaderID shaderID => ShaderUtils.ShaderID.SG_SpriteLit;

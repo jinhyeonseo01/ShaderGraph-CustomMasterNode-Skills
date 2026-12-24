@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>Black if the light does not share a rendering layer with the mesh.</summary>
-    [Title("Input", "Lighting", "Matching Light Layer")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Matching Light Layer")]
     class MatchingLightLayerNode : LightingNode
     {
         public MatchingLightLayerNode()
         {
-            name = "Matching Light Layer";
             synonyms = new[] { "rendering layer" };
         }
 

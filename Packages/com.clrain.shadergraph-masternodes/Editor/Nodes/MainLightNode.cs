@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>The main light with shadows. Finds the shadow coordinate and shadow mask itself.</summary>
-    [Title("Input", "Lighting", "Main Light")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Main Light")]
     class MainLightNode : LightingNode
     {
         public MainLightNode()
         {
-            name = "Main Light";
             synonyms = new[] { "directional", "sun" };
         }
 

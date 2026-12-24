@@ -7,6 +7,7 @@
 - Requires Unity 6000.7 and URP 17.7. Older editors skip the code; use 1.x there.
 - Only `Editor/` is compiled into URP's editor assembly.
 - Custom Lit is now **Lit + Keywords** and Custom Unlit is now **Unlit + Lights**. Both wrap URP's Lit instead of copying it. Existing graphs open with their settings.
+- Master nodes, menu items and light nodes start with `CustomMasterNode - `.
 - The light nodes no longer apply SSAO by themselves. Use the Ambient Occlusion node, or Default SSAO of Unlit + Lights.
 - Additional Light returns black when there are fewer lights than its index.
 - Matching Light Layer takes the Layer Match output of the light nodes (0 or 1) instead of a layer mask.

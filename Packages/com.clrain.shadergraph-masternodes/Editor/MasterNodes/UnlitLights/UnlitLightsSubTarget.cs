@@ -46,7 +46,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
 
         public UnlitLightsSubTarget()
         {
-            displayName = "Unlit + Lights";
+            displayName = SampleName.Prefix + "Unlit + Lights";
             // Preserve Specular blends as if the shader had multiplied its color by alpha, which only Lit does.
             inner.blendModePreserveSpecular = false;
         }
@@ -155,7 +155,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
                 inner.normalDropOffSpace = JsonUtility.FromJson<Version2>(json).m_NormalDropOffSpace;
         }
 
-        [MenuItem(MasterNodeMenu.Path + "Unlit + Lights Shader Graph", priority = MasterNodeMenu.Priority + 1)]
+        [MenuItem(MasterNodeMenu.Path + SampleName.Prefix + "Unlit + Lights Shader Graph", priority = MasterNodeMenu.Priority + 1)]
         static void CreateGraph() => MasterNodeMenu.CreateGraph<UnlitLightsSubTarget>(
             BlockFields.VertexDescription.Position,
             BlockFields.VertexDescription.Normal,

@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>Removes the main light from the lightmap where it is in shadow. Only changes anything with Subtractive lighting.</summary>
-    [Title("Input", "Lighting", "Mix Realtime And BakedGI")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Mix Realtime And BakedGI")]
     class MixRealtimeAndBakedGINode : LightingNode
     {
         public MixRealtimeAndBakedGINode()
         {
-            name = "Mix Realtime And BakedGI";
             synonyms = new[] { "subtractive" };
         }
 

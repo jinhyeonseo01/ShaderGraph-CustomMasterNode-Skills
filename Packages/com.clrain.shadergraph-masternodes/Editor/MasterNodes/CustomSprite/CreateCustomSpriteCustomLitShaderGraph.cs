@@ -5,7 +5,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
 {
     static class CreateCustomSpriteCustomLitShaderGraph
     {
-        [MenuItem(MasterNodeMenu.Path + "Custom Sprite Custom Lit Shader Graph", priority = MasterNodeMenu.Priority + 4)]
+        [MenuItem(MasterNodeMenu.Path + SampleName.Prefix + "Sprite Custom Lit Shader Graph", priority = MasterNodeMenu.Priority + 4)]
         static void CreateGraph() => MasterNodeMenu.CreateGraph<UniversalCustomSpriteCustomLitSubTarget>(
             BlockFields.VertexDescription.Position,
             BlockFields.VertexDescription.Normal,

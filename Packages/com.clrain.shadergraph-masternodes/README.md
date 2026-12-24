@@ -7,9 +7,9 @@ URP Shader Graph에 나만의 마스터 노드를 추가하는 방법을 예제�
 |---|---|
 | Lit + Keywords | 순정 Lit 감싸기, 마스터 노드에서 `multi_compile` 키워드 주입 |
 | Unlit + Lights | 프래그먼트 함수 교체, 패스 제거와 수정. 그래프에서 모든 조명을 직접 계산 |
-| Custom Sprite Custom Lit | 1.x의 2D 예제. 아직 URP 복사본이며 이후 교체 예정 |
+| Sprite Custom Lit | 1.x의 2D 예제. 아직 URP 복사본이며 이후 교체 예정 |
 
-만드는 메뉴: **Assets > Create > Shader Graph > URP**
+만드는 메뉴: **Assets > Create > Shader Graph > URP**. 이 패키지가 추가한 마스터 노드, 메뉴, 조명 노드는 이름이 모두 `CustomMasterNode - `로 시작합니다.
 
 | 폴더 | 내용 |
 |---|---|

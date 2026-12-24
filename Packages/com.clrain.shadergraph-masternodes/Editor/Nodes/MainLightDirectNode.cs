@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>The main light, with the shadow coordinate and shadow mask as inputs.</summary>
-    [Title("Input", "Lighting", "Main Light Direct")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Main Light Direct")]
     class MainLightDirectNode : LightingNode
     {
         public MainLightDirectNode()
         {
-            name = "Main Light Direct";
             synonyms = new[] { "directional", "sun" };
         }
 

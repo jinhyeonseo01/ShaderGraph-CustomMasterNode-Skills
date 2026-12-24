@@ -25,7 +25,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
 
         public LitKeywordsSubTarget()
         {
-            displayName = "Lit + Keywords";
+            displayName = SampleName.Prefix + "Lit + Keywords";
         }
 
         // Version 3 moved the Lit settings into the inner SubTarget.
@@ -110,7 +110,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
             inner.blendModePreserveSpecular = old.m_BlendModePreserveSpecular;
         }
 
-        [MenuItem(MasterNodeMenu.Path + "Lit + Keywords Shader Graph", priority = MasterNodeMenu.Priority)]
+        [MenuItem(MasterNodeMenu.Path + SampleName.Prefix + "Lit + Keywords Shader Graph", priority = MasterNodeMenu.Priority)]
         static void CreateGraph() => MasterNodeMenu.CreateGraph<LitKeywordsSubTarget>(
             BlockFields.VertexDescription.Position,
             BlockFields.VertexDescription.Normal,

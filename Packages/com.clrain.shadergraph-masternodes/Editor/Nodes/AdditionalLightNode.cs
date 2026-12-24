@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>One of the additional lights that reach this pixel, black if there are fewer. To add up all of them, use Additional Lights.</summary>
-    [Title("Input", "Lighting", "Additional Light")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Additional Light")]
     class AdditionalLightNode : LightingNode
     {
         public AdditionalLightNode()
         {
-            name = "Additional Light";
             synonyms = new[] { "point", "spot" };
         }
 

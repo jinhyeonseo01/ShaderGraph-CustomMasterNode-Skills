@@ -119,6 +119,8 @@ Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용
 | 6 | Supersampled Unlit | `.template` 교체. 그래프를 여러 번 평가해 평균을 냄 [미확인] |
 | 7 | Sprite + Main Light | 2D 스프라이트에 3D 메인 라이트와 그림자 |
 
+화면에 나오는 이름에는 모두 `CustomMasterNode - `를 붙여, URP 기본 항목이 아니라 추가된 샘플임을 알 수 있게 한다. 접두사는 `SampleName.Prefix`에서 관리한다.
+
 별도 노드 예제로 **Keyword Node**(노드에서 multi_compile 주입)를 둔다. 1~5번과 7번은 `GraphTemplates`에도 넣어 새 그래프 창에서 바로 고를 수 있게 한다.
 
 7번은 Universal Renderer 전용으로 한다. 2D Renderer는 메인 라이트와 그림자를 제공하지 않아 지금 2D 예제 씬이 어둡게 나온다 **[실측]**. 씬 카메라의 렌더러도 함께 바꾼다.

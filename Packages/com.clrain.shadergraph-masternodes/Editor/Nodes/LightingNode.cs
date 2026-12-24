@@ -18,6 +18,17 @@ namespace UnityEditor.ShaderGraph
 
         public override bool hasPreview => false;
 
+        protected LightingNode() => UseTitleAsName();
+
+        // Graphs store the name of each node. This gives the current one to graphs that were saved with another.
+        public override void OnAfterDeserialize(string json)
+        {
+            base.OnAfterDeserialize(json);
+            UseTitleAsName();
+        }
+
+        void UseTitleAsName() => name = GetType().GetCustomAttribute<TitleAttribute>().title[^1];
+
         protected MethodInfo Function(string name) =>
             GetType().GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
 

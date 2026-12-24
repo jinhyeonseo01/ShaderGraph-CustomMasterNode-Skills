@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>The main light shadow map position, for Main Light Direct.</summary>
-    [Title("Input", "Lighting", "Shadow Coord")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Shadow Coord")]
     class ShadowCoordNode : LightingNode
     {
         public ShadowCoordNode()
         {
-            name = "Shadow Coord";
             synonyms = new[] { "shadow map" };
         }
 

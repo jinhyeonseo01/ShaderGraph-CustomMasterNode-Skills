@@ -1,16 +1,16 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
+using UnityEditor.Rendering.Universal.ShaderGraph;
 using UnityEngine;
 
 namespace UnityEditor.ShaderGraph
 {
     /// <summary>The sum of all additional lights, with shadows and light layers, in every rendering path.</summary>
-    [Title("Input", "Lighting", "Additional Lights")]
+    [Title("Input", "Lighting", SampleName.Prefix + "Additional Lights")]
     class AdditionalLightsNode : LightingNode
     {
         public AdditionalLightsNode()
         {
-            name = "Additional Lights";
             synonyms = new[] { "point", "spot", "forward+" };
         }
 
