@@ -47,6 +47,29 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             Assert.IsTrue(shader.keywordSpace.FindKeyword("TEST_EXTRA_KEYWORD").isValid);
         }
 
+        [Test]
+        public void LitCustomPassesReplacesEachPass()
+        {
+            var subshader = Load(k_ExampleGraphs + "Custom Lit Passes Shader.shadergraph");
+            foreach (var (lightMode, file) in new[] { ("UniversalForward", "ForwardPass"), ("UniversalGBuffer", "GBufferPass"), ("Universal2D", "Universal2DPass") })
+                StringAssert.Contains($"ShaderLibrary/LitCustomPasses/{file}.hlsl", Find(subshader, lightMode).SourceCode);
+        }
+
+        // Without these the light nodes compile, but return no shadow or no light.
+        [TestCase("_MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN")]
+        [TestCase("_ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS")]
+        [TestCase("_ADDITIONAL_LIGHT_SHADOWS")]
+        [TestCase("_CLUSTER_LIGHT_LOOP")]
+        [TestCase("_SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH")]
+        [TestCase("_LIGHT_COOKIES")]
+        [TestCase("_LIGHT_LAYERS")]
+        [TestCase("LIGHTMAP_ON")]
+        public void UnlitLightsInjectsLightKeywords(string keywords)
+        {
+            var code = Find(Load(k_ExampleGraphs + "Custom Unlit Shader.shadergraph"), "UniversalForwardOnly").SourceCode;
+            Assert.AreEqual(1, Regex.Matches(code, $@"#pragma multi_compile(_fragment)? _ {keywords}\s*\n").Count);
+        }
+
         [TestCase(k_ExampleGraphs + "Custom Unlit Shader.shadergraph")]
         [TestCase(k_TestGraphs + "Version 1 Custom Unlit.shadergraph")]
         public void UnlitLightsIsDrawnAfterDeferredLighting(string path)

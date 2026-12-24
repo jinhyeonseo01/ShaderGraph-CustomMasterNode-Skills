@@ -8,9 +8,9 @@ using static Unity.Rendering.Universal.ShaderUtils;
 namespace UnityEditor.Rendering.Universal.ShaderGraph
 {
     /// <summary>
-    /// Example 2: an Unlit master node whose graph can read every light. It is URP's Lit with the lighting taken out:
-    /// the passes keep the keywords for lights, shadows and lightmaps, but the forward pass gets another fragment
-    /// function, UnlitLightsPass.hlsl. Build the lighting in the graph with the nodes under Input/Lighting.
+    /// An Unlit master node whose graph can read every light. Two things make that possible: the forward pass gets the
+    /// multi_compile keywords in <see cref="s_LightKeywords"/>, and a fragment function that adds no lighting of its
+    /// own, UnlitLightsPass.hlsl. Build the lighting in the graph with the nodes under Input/Lighting.
     /// </summary>
     [FormerName("UnityEditor.Rendering.Universal.ShaderGraph.UniversalCustomSubTarget")]
     sealed class UnlitLightsSubTarget : WrapperSubTarget<UniversalLitSubTarget>
@@ -41,6 +41,46 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
             StructFields.Varyings.normalWS,
         };
 
+        // URP's HLSL hides each lighting feature behind an #if. Without the keyword, the code is not in the shader and
+        // the light nodes return a default, for example no shadow. URP turns the keywords on and off at run time,
+        // depending on the renderer and the scene, so they have to be multi_compile: shader_feature only keeps
+        // what the materials use. Every line multiplies the variants, so remove what your project never needs.
+        static readonly KeywordDescriptor[] s_LightKeywords =
+        {
+            // Realtime lights.
+            CoreKeywordDescriptors.MainLightShadows,       // _MAIN_LIGHT_SHADOWS, _CASCADE, _SCREEN
+            CoreKeywordDescriptors.AdditionalLights,       // _ADDITIONAL_LIGHTS, _VERTEX
+            CoreKeywordDescriptors.AdditionalLightShadows, // _ADDITIONAL_LIGHT_SHADOWS
+            CoreKeywordDescriptors.ShadowsSoft,            // _SHADOWS_SOFT, _LOW, _MEDIUM, _HIGH
+            CoreKeywordDescriptors.ClusterLightLoop,       // _CLUSTER_LIGHT_LOOP: Forward+ and Deferred+
+            CoreKeywordDescriptors.LightFalloffQuadratic,  // _LIGHT_FALLOFF_QUADRATIC
+            CoreKeywordDescriptors.LightCookies,           // _LIGHT_COOKIES
+            CoreKeywordDescriptors.LightLayers,            // _LIGHT_LAYERS
+
+            // Baked light: the Baked GI, Shadow Mask and Mix Realtime And BakedGI nodes.
+            CoreKeywordDescriptors.StaticLightmap,
+            CoreKeywordDescriptors.DynamicLightmap,
+            CoreKeywordDescriptors.DirectionalLightmapCombined,
+            CoreKeywordDescriptors.UseLegacyLightmaps,
+            CoreKeywordDescriptors.LightmapBicubicSampling,
+            CoreKeywordDescriptors.LightmapShadowMixing,
+            CoreKeywordDescriptors.ShadowsShadowmask,
+            CoreKeywordDescriptors.EvaluateSh,
+
+            // Reflection probes, for Custom Function nodes that call GlossyEnvironmentReflection.
+            CoreKeywordDescriptors.ReflectionProbeBlending,
+            CoreKeywordDescriptors.ReflectionProbeBoxProjection,
+            CoreKeywordDescriptors.ReflectionProbeAtlas,
+            CoreKeywordDescriptors.ReflectionProbeRotation,
+
+            // The rest of the picture: occlusion, decals, fog, exposure, Rendering Debugger.
+            CoreKeywordDescriptors.ScreenSpaceAmbientOcclusion,
+            CoreKeywordDescriptors.DBuffer,
+            CoreKeywordDescriptors.VolumetricFog,
+            CoreKeywordDescriptors.Exposure,
+            CoreKeywordDescriptors.DebugDisplay,
+        };
+
         [SerializeField]
         bool m_DefaultSSAO = true;
 
@@ -63,6 +103,12 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
             base.Setup(ref context);
         }
 
+        // Keywords that Lit adds for the settings of the target and of the material, not for its lighting.
+        static bool IsSurfaceSetting(KeywordDescriptor keyword) =>
+            keyword.definition == KeywordDefinition.ShaderFeature && keyword.referenceName != "_SCREENSPACEREFLECTIONS_OFF" ||
+            keyword.displayName == CoreKeywordDescriptors.LODFadeCrossFade.displayName ||
+            keyword.displayName == CoreKeywordDescriptors.FogMode.displayName;
+
         protected override SubShaderDescriptor Modify(SubShaderDescriptor subShader)
         {
             subShader.customTags = subShader.customTags.Replace(UniversalTarget.kLitMaterialTypeTag, UniversalTarget.kUnlitMaterialTypeTag);
@@ -79,6 +125,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
                         pass.validPixelBlocks = s_FragmentBlocks;
                         pass.requiredFields = s_ForwardFields;
                         pass.includes = pass.includes.Replace("PBRForwardPass.hlsl", PackagePaths.ShaderLibrary + "UnlitLightsPass.hlsl");
+                        pass.keywords = pass.keywords.Where(IsSurfaceSetting).With(s_LightKeywords);
                         if (m_DefaultSSAO)
                             pass.defines = pass.defines.With("UNLIT_LIGHTS_DEFAULT_SSAO");
                         return pass;
@@ -155,7 +202,7 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
                 inner.normalDropOffSpace = JsonUtility.FromJson<Version2>(json).m_NormalDropOffSpace;
         }
 
-        [MenuItem(MasterNodeMenu.Path + SampleName.Prefix + "Unlit + Lights Shader Graph", priority = MasterNodeMenu.Priority + 1)]
+        [MenuItem(MasterNodeMenu.Path + SampleName.Prefix + "Unlit + Lights Shader Graph", priority = MasterNodeMenu.Priority + 2)]
         static void CreateGraph() => MasterNodeMenu.CreateGraph<UnlitLightsSubTarget>(
             BlockFields.VertexDescription.Position,
             BlockFields.VertexDescription.Normal,

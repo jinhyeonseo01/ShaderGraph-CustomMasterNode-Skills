@@ -11,7 +11,7 @@ using static Unity.Rendering.Universal.ShaderUtils;
 namespace UnityEditor.Rendering.Universal.ShaderGraph
 {
     /// <summary>
-    /// Example 1: URP's Lit with keywords added by the master node. Each name typed into Extra Keywords in the Graph
+    /// URP's Lit with keywords added by the master node. Each name typed into Extra Keywords in the Graph
     /// Inspector becomes "#pragma multi_compile _ NAME" in every pass, without a keyword on the Blackboard.
     /// Without extra keywords the shader is the same as URP's Lit.
     /// </summary>

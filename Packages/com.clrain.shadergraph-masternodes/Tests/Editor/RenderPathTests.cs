@@ -19,10 +19,12 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
     {
         // Custom Unlit as saved by version 1 of this package. It adds up four Additional Light nodes by index.
         const string k_Version1 = "Version 1 Custom Unlit";
-        const string k_Version1Path = "Packages/com.clrain.shadergraph-masternodes/Tests/Editor/Graphs/" + k_Version1 + ".shadergraph";
+        const string k_CustomPasses = "Custom Lit Passes Material";
+        const string k_CustomPassesNoRim = "Lit Custom Passes Without Rim";
+        const string k_TestGraphs = "Packages/com.clrain.shadergraph-masternodes/Tests/Editor/Graphs/";
 
         // The first entry is URP's own Lit, which shows that the setup itself is comparable.
-        static readonly string[] s_Materials = { "URP Lit Material", "Custom Lit Material", "Custom Unlit Material", k_Version1 };
+        static readonly string[] s_Materials = { "URP Lit Material", "Custom Lit Material", "Custom Unlit Material", k_CustomPasses, k_Version1, k_CustomPassesNoRim };
         static readonly RenderingMode[] s_OtherPaths = { RenderingMode.ForwardPlus, RenderingMode.Deferred, RenderingMode.DeferredPlus };
 
         const int k_Size = 128;
@@ -69,8 +71,10 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
 
             for (int i = 0; i < s_Materials.Length; i++)
             {
-                var material = s_Materials[i] == k_Version1
-                    ? Keep(new Material(AssetDatabase.LoadAssetAtPath<Shader>(k_Version1Path)))
+                // A name that is not a material of the examples is a graph of the tests.
+                var testGraph = AssetDatabase.LoadAssetAtPath<Shader>(k_TestGraphs + s_Materials[i] + ".shadergraph");
+                var material = testGraph != null
+                    ? Keep(new Material(testGraph))
                     : AssetDatabase.LoadAssetAtPath<Material>($"Assets/Examples/Materials/{s_Materials[i]}.mat");
                 if (material == null) Assert.Ignore("Example materials are only part of the repository, not of the package.");
                 var sphere = Keep(GameObject.CreatePrimitive(PrimitiveType.Sphere));
@@ -127,6 +131,24 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             Compare(images[Index(k_Version1)], images[Index("Custom Unlit Material")]);
         }
 
+        // Its HLSL is not a copy, so this also tells when an update of URP changes what a Lit pass has to do.
+        [Test]
+        public void CustomPassesWithoutRimEqualUrpLit([Values] RenderingMode path)
+        {
+            var images = Render(path, false);
+            Compare(images[Index("Custom Lit Material")], images[Index(k_CustomPassesNoRim)], 0.002f);
+        }
+
+        [Test]
+        public void RimLightIsVisible([Values] RenderingMode path)
+        {
+            // Halfway between the center and the top, and near the top edge of the sphere.
+            var images = Render(path, false);
+            Color Difference(int y) => images[Index(k_CustomPasses)][y * k_Size + k_Size / 2] - images[Index(k_CustomPassesNoRim)][y * k_Size + k_Size / 2];
+            Assert.Less(Difference(k_Size / 2).b, 0.01f);
+            Assert.Greater(Difference(k_Size * 73 / 100).b, 0.1f);
+        }
+
         // Guards the tests above against comparing images in which the lights do nothing.
         [Test]
         public void IsLit([ValueSource(nameof(s_Materials))] string material)
@@ -139,7 +161,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
 
         static int Index(string material) => Array.IndexOf(s_Materials, material);
 
-        static void Compare(Color[] expected, Color[] actual)
+        static void Compare(Color[] expected, Color[] actual, float tolerance = k_Tolerance)
         {
             double sum = 0;
             int count = 0;
@@ -153,7 +175,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
                 sum += Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b));
                 count++;
             }
-            Assert.Less(sum / count, k_Tolerance, "Mean color difference");
+            Assert.Less(sum / count, tolerance, "Mean color difference");
         }
 
         Color[][] Render(RenderingMode path, bool farLights)

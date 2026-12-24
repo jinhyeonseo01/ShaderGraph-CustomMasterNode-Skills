@@ -54,11 +54,15 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
             return result;
         }
 
-        public static KeywordCollection Without(this KeywordCollection keywords, params string[] referenceNames)
+        public static KeywordCollection Without(this KeywordCollection keywords, params string[] referenceNames) =>
+            keywords.Where(keyword => !referenceNames.Contains(keyword.referenceName));
+
+        /// <summary>Keeps only the keywords for which <paramref name="condition"/> is true.</summary>
+        public static KeywordCollection Where(this KeywordCollection keywords, Func<KeywordDescriptor, bool> condition)
         {
             var result = new KeywordCollection();
             foreach (var item in keywords)
-                if (!referenceNames.Contains(item.descriptor.referenceName))
+                if (condition(item.descriptor))
                     result.Add(item.descriptor, item.fieldConditions);
             return result;
         }
