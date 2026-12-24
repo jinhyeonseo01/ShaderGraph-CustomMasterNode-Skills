@@ -71,6 +71,9 @@ URP draws **one** pass per light mode, so a second `UniversalForward` pass is ne
 your own and draw it with a Render Objects renderer feature. Passes that URP already has can be added as they are, for example
 `CorePasses.ShadowCaster(target)` in `SpriteMainLight`.
 
+A new `SpriteRenderer` does not cast shadows, even with this pass. Set `shadowCastingMode = ShadowCastingMode.On` on it, give the
+sprites different Z positions, and draw them with the Universal Renderer: the 2D Renderer has no main light.
+
 ## Material properties of the master node
 
 Override `CollectShaderProperties`, as `LitOutline` does. Shader Graph puts them in `Properties` and in the constant buffer of every

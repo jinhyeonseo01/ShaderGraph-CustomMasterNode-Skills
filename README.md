@@ -1,4 +1,4 @@
-# Shader Graph Custom Master Node – Guide & Skills
+# Shader Graph Custom Master Node (SubTarget) – Guide & Skills
 
 [![Made with Unity](https://img.shields.io/badge/Made%20with-Unity-57b9d3.svg?style=flat&logo=unity)](https://unity3d.com)
 ![Unity](https://img.shields.io/badge/Unity-6000.7+-222c37?style=flat)
@@ -8,11 +8,14 @@
 
 URP Shader Graph에 **나만의 마스터 노드를 추가하는 방법**을 샘플과 AI 에이전트용 Skill로 알려주는 프로젝트입니다.
 
+여기서 마스터 노드는 Graph Inspector의 **Material**에서 고르는 Lit, Unlit 같은 항목입니다. 코드에서는 `SubTarget` 클래스이고, 셰이더의 패스, 키워드, 마스터 스택 블록을 정합니다.
+
 ![같은 모델과 조명에 마스터 노드만 바꾼 예제 씬](./docs/images/showcase.png)
 
 URP 코드를 복사하지 않습니다. 순정 마스터 노드를 감싸고 필요한 부분만 바꾸므로, URP가 업데이트되면 새 기능과 수정이 함께 따라옵니다.
 
 - **샘플**: 마스터 노드 8개와 노드 11개. 샘플마다 기법 하나를 다룹니다.
+- **2D도 지원**: 스프라이트가 3D 메인 라이트와 그림자를 받는 샘플이 있습니다. [2D 스프라이트](#2d-스프라이트)를 보세요.
 - **Skill**: Claude Code나 Codex에 "외곽선이 있는 마스터 노드 만들어줘"라고 하면, 맞는 샘플을 골라 내 프로젝트에 만들어 줍니다.
 - **렌더링 경로**: 3D 샘플은 Forward, Forward+, Deferred, Deferred+에서 같은 결과가 나오는지 테스트합니다.
 
@@ -21,7 +24,10 @@ URP 코드를 복사하지 않습니다. 순정 마스터 노드를 감싸고 �
 
 Samples and an AI agent skill that show **how to add your own master nodes to URP Shader Graph**. Each sample wraps a stock
 master node instead of copying URP code, and changes one thing: keywords, the HLSL of a pass, the lighting model, master stack
-blocks, an extra pass, or the template that Shader Graph builds the pass from.
+blocks, an extra pass, or the template that Shader Graph builds the pass from. One sample gives 2D sprites the 3D main light
+and its shadows.
+
+"Master node" here means an entry of the **Material** list in the Graph Inspector, such as Lit or Unlit. In code it is a `SubTarget`.
 
 - **Requires** Unity 6000.7 or newer with URP 17.7.
 - **Install the package**: Package Manager > **+** > Install package from git URL:
@@ -112,9 +118,17 @@ https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight.
 | <img src="./docs/images/sample-sprite-main-light.png" width="200" alt="Sprite + Main Light"> | **Sprite + Main Light**<br>[코드](./Packages/com.clrain.shadergraph-masternodes/Editor/MasterNodes/SpriteMainLight) | 2D 스프라이트가 3D 조명과 그림자를 받고, 그림자도 드리웁니다. |
 | <img src="./docs/images/sample-keyword-switch.png" width="200" alt="Keyword Switch, 꺼짐과 켜짐"> | **Keyword Switch** (노드)<br>[코드](./Packages/com.clrain.shadergraph-masternodes/Editor/Nodes/KeywordSwitchNode.cs) | 마스터 노드가 아닌 일반 노드에서 `multi_compile`을 선언합니다. 순정 마스터 노드에서도 쓸 수 있습니다. |
 
-2D 샘플은 `Assets/Examples/Example Scene 2D.unity`에 따로 비교해 두었습니다. 두 액자의 스프라이트와 배치는 같고 머티리얼만 다릅니다. 아래 줄은 벽에서 멀어질수록 그림자가 멀리 떨어지는 모습입니다.
+### 2D 스프라이트
 
 ![왼쪽은 URP 기본 스프라이트, 오른쪽은 3D 조명과 그림자를 받는 Sprite + Main Light](./docs/images/showcase-2d.png)
+
+`Assets/Examples/Example Scene 2D.unity`입니다. 두 액자의 스프라이트와 배치는 같고 머티리얼만 다릅니다. 아래 줄은 벽에서 멀어질수록 그림자가 멀리 떨어지는 모습입니다.
+
+내 씬에서 쓰려면 세 가지를 맞추세요.
+
+1. 카메라의 **Renderer**를 Universal Renderer로 둡니다. 2D Renderer에는 메인 라이트가 없습니다.
+2. 스프라이트의 **그림자 드리우기**를 켭니다. 새 스프라이트는 꺼져 있습니다. Inspector를 Debug 모드로 바꿔 **Cast Shadows**를 켜거나, 스크립트에서 `spriteRenderer.shadowCastingMode = ShadowCastingMode.On`을 넣습니다.
+3. 스프라이트마다 **Z 위치**를 다르게 둡니다. 앞뒤 간격만큼 그림자가 떨어집니다.
 
 ### 조명 키워드와 조명 노드
 

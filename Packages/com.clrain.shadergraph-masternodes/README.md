@@ -1,6 +1,6 @@
-# Shader Graph Custom Master Node – Guide & Skills
+# Shader Graph Custom Master Node (SubTarget) – Guide & Skills
 
-URP Shader Graph에 나만의 마스터 노드를 추가하는 방법을 예제로 보여주는 패키지입니다.
+URP Shader Graph에 나만의 마스터 노드를 추가하는 방법을 예제로 보여주는 패키지입니다. 마스터 노드는 코드에서 `SubTarget` 클래스입니다.
 설치와 사용법은 [저장소 README](https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight)를 참고하세요.
 
 | 마스터 노드 | 보여주는 것 | 먼저 볼 파일 |
@@ -12,7 +12,7 @@ URP Shader Graph에 나만의 마스터 노드를 추가하는 방법을 예제�
 | Lit + Toon Lighting | URP의 프래그먼트 함수는 두고 조명 계산만 교체, 설정 UI 추가 | `ShaderLibrary/LitToon` |
 | Lit + Custom Blocks | 마스터 스택에 새 블록 추가 | `ToonBlockFields.cs` |
 | Lit + Outline Pass | 패스 추가, 머티리얼 속성과 자체 인스펙터 추가 | `LitOutlineSubTarget.cs` |
-| Sprite + Main Light | 2D 스프라이트에 3D 메인 라이트와 그림자 추가. Universal Renderer 전용 | `SpriteMainLightSubTarget.cs` |
+| Sprite + Main Light | 2D 스프라이트에 3D 메인 라이트와 그림자 추가. Universal Renderer 전용이고, 스프라이트의 Cast Shadows를 켜야 그림자가 생김 | `SpriteMainLightSubTarget.cs` |
 
 **Keyword Switch** 노드는 마스터 노드가 아니라 일반 노드에서 `multi_compile`을 선언합니다. 순정 URP 마스터 노드에서도 쓸 수 있습니다.
 
