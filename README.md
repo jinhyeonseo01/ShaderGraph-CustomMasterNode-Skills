@@ -1,83 +1,66 @@
-# Unity Custom ShaderGraph-Unlit-With-Shadow
+# Shader Graph Master Node Cookbook
 [![Made with Unity](https://img.shields.io/badge/Made%20with-Unity-57b9d3.svg?style=flat&logo=unity)](https://unity3d.com)
 ![Static Badge](https://img.shields.io/badge/pipeline-URP-5CB5CC?style=flat)
 ![License](https://img.shields.io/github/license/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight)
-![Version](https://img.shields.io/github/v/release/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight)  
+![Version](https://img.shields.io/github/v/release/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight)
 
+URP Shader Graph에 **나만의 마스터 노드를 추가하는 방법**을 단계별 예제로 보여주는 프로젝트입니다.
 
-이 레포지토리는 Unity의 Shader Graph를 커스터마이징하여 새로운 Graph를 추가함으로써, Unlit Shader 에서도 Main Light를 완전하게 사용 가능하도록 하는 레포지토리입니다.  
+URP의 코드를 복사하지 않고, 순정 마스터 노드를 감싸서 필요한 부분만 바꿉니다. 키워드 주입, 프래그먼트 함수 교체, 마스터 스택 블록 추가, 패스 추가, 컴파일 템플릿 교체를 각각 하나의 예제로 다룹니다.
 
-유니티의 각종 쉐이더 함수들을 사용하기 위하여 Keyword를 직접 정의할 필요 없이 일반 Lit Shader 와 동등하게 키워드를 적용받을 수 있습니다.  
+<details>
+  <summary>English</summary>
 
-이를 통해 _MAIN_LIGHT_SHADOWS_CASCADE 등의 키워드를 직접 정의할 필요 없이 즉시 Main Light를 사용하는 등의 응용이 가능해집니다.  
+Step-by-step examples for **adding your own master nodes to URP Shader Graph**.
 
-키워드 정의를 필요로 하는 커스텀 노드 라이브러리들과 호환이 가능합니다.  
-
-<details>  
-  <summary>English</summary>  
-
-This repository extends Unity's Shader Graph capabilities through custom graph implementation, enabling full and seamless integration of Main Light functionality even within Unlit shaders.
-
-The solution provides automatic access to Unity shader functions and keywords comparable to standard Lit Shaders, eliminating the need for manual keyword declarations like _MAIN_LIGHT_SHADOWS_CASCADE.
-
-This implementation allows immediate utilization of Main Light features while maintaining compatibility with Unity's rendering pipeline. The architecture ensures native-level interoperability with custom node libraries that require predefined keyword configurations.
+Instead of copying URP code, each example wraps a stock master node and changes only what it needs: injecting keywords, replacing the fragment function, adding master stack blocks, adding passes, or swapping the compile template.
 
 </details>
 
-* * *
+> **2.0은 개발 중입니다.** 진행 상황은 [개편 계획](./docs/overhaul-plan.md)에서 볼 수 있습니다. 아래 이미지는 1.x 화면입니다.
 
-## Installation
+## 설치 / Installation
 
-This package can be installed using either **Direct Project Open** or **Unity Package Manager (UPM)**.  
+> **1.x를 쓰고 있었다면 먼저 `com.clrain.customshadergraph` 패키지를 지우세요.** 둘이 함께 있으면 같은 클래스가 두 번 정의되어 URP 에디터가 컴파일되지 않습니다.
+> *Remove the 1.x package (`com.clrain.customshadergraph`) first. With both installed, the URP editor assembly does not compile.*
 
-  - Package Manager →  Install Package Manager from git URL
-    ``` text
-    https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-Shadow.git?path=/Assets/CustomShaderGraph
-    ```
-  - Alternatively, Clone the repository to your local
-    *(Choose this option if direct customization is needed)*  
-
-## 최신 테스트 버전 / Latest Tested Version  
-- 테스트 완료 버전 **6000.7.1f1 URP** (*Latest tested version: **6000.7.1f1 URP***)  
+- Package Manager → Install package from git URL
+  ``` text
+  https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-Shadow.git?path=/Packages/com.clrain.shadergraph-masternodes
+  ```
+- 또는 저장소를 내려받아 바로 엽니다. *(Or clone the repository and open it.)*
 
 ## 시스템 요구 사항 / System Requirements
 
-- Unity **6000.7.1f1** 이상 (*Unity **6000.7.1f1** or later*)  
-- Shader Graph **17.7.0** 이상 (*Shader Graph **17.7.0** or later*)  
+- Unity **6000.7** 이상, URP / Shader Graph **17.7** 이상
+- 확인한 버전 / Tested with: **6000.7.1f1**, Windows, Direct3D
+- 그보다 낮은 버전에서는 1.x를 쓰세요. *(Use 1.x on older versions.)*
 
-* * *
+## 저장소 구조 / Layout
 
-## Preview
+| 위치 | 내용 |
+|---|---|
+| `Packages/com.clrain.shadergraph-masternodes` | 배포되는 패키지 |
+| `Assets/Examples` | 비교용 씬, 그래프, 머티리얼 |
+| `docs` | 계획과 이미지 |
 
-![Guide Image 3](./docs/Guide_3.png) 
+## 함께 쓰기 좋은 라이브러리 / Works well with
 
+- [URP Shader Graph Custom Lighting Node](https://github.com/Cyanilux/URP_ShaderGraphCustomLighting)
 
-### Compatibility  
-
-**Libraries That Work Well Together**  
- - [URP Shader Graph Custom Lighting Node](https://github.com/Cyanilux/URP_ShaderGraphCustomLighting)
-   - A library that supports various light-related Shader Graph nodes.  
-
-* * *
-
-## 예제 가이드 / Example Guide
-
-아래 이미지를 통해 셰이더의 적용 예시와 가이드를 확인할 수 있습니다.  
-The images below illustrate examples and guides for applying the shader.
-
-### Implement
-![Guide Image 1](./docs/Guide_1.png)  
-![Guide Image 6](./docs/Guide_6.png)
-![Guide Image 5](./docs/Guide_5.png)  
-![Guide Image 2](./docs/Guide_2.png)
-
-## Other
-
-### List of Provided Lighting Nodes
-![Guide Image 8](./docs/Guide_8.png)  
+## 1.x 화면 / Screenshots (1.x)
 
 ### URP Lit, Unlit vs Custom Lit, Unlit
-![Guide Image 3](./docs/Guide_3.png)  
+![Guide Image 3](./docs/Guide_3.png)
+
+### Implement
+![Guide Image 1](./docs/Guide_1.png)
+![Guide Image 6](./docs/Guide_6.png)
+![Guide Image 5](./docs/Guide_5.png)
+![Guide Image 2](./docs/Guide_2.png)
+
+### List of Provided Lighting Nodes
+![Guide Image 8](./docs/Guide_8.png)
 
 ### Custom 2D Lit
-![Guide Image 7](./docs/Guide_7.png)  
+![Guide Image 7](./docs/Guide_7.png)

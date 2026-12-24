@@ -1,5 +1,13 @@
 {
   "dependencies": {
+    "com.clrain.shadergraph-masternodes": {
+      "version": "file:com.clrain.shadergraph-masternodes",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.render-pipelines.universal": "17.7.0"
+      }
+    },
     "com.unity.2d.animation": {
       "version": "17.0.4",
       "depth": 1,
