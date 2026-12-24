@@ -112,6 +112,10 @@ https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight.
 | <img src="./docs/images/sample-sprite-main-light.png" width="200" alt="Sprite + Main Light"> | **Sprite + Main Light**<br>[코드](./Packages/com.clrain.shadergraph-masternodes/Editor/MasterNodes/SpriteMainLight) | 2D 스프라이트가 3D 조명과 그림자를 받고, 그림자도 드리웁니다. |
 | <img src="./docs/images/sample-keyword-switch.png" width="200" alt="Keyword Switch, 꺼짐과 켜짐"> | **Keyword Switch** (노드)<br>[코드](./Packages/com.clrain.shadergraph-masternodes/Editor/Nodes/KeywordSwitchNode.cs) | 마스터 노드가 아닌 일반 노드에서 `multi_compile`을 선언합니다. 순정 마스터 노드에서도 쓸 수 있습니다. |
 
+2D 샘플은 `Assets/Examples/Example Scene 2D.unity`에 따로 비교해 두었습니다. 두 액자의 스프라이트와 배치는 같고 머티리얼만 다릅니다. 아래 줄은 벽에서 멀어질수록 그림자가 멀리 떨어지는 모습입니다.
+
+![왼쪽은 URP 기본 스프라이트, 오른쪽은 3D 조명과 그림자를 받는 Sprite + Main Light](./docs/images/showcase-2d.png)
+
 ### 조명 키워드와 조명 노드
 
 URP의 HLSL은 조명 기능을 `#if`로 나눠 둡니다. 키워드가 없으면 그림자나 추가 조명 코드가 컴파일에서 빠지고, 노드는 기본값만 돌려줍니다. **Unlit + Lights**는 필요한 키워드를 마스터 노드에서 넣습니다. 목록과 설명은 [`s_LightKeywords`](./Packages/com.clrain.shadergraph-masternodes/Editor/MasterNodes/UnlitLights/UnlitLightsSubTarget.cs)에 있습니다.
