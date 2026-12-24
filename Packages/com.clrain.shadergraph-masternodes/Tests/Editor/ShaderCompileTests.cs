@@ -24,14 +24,15 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             { "2D lights", new[] { "USE_SHAPE_LIGHT_TYPE_0", "USE_SHAPE_LIGHT_TYPE_1", "DEBUG_DISPLAY" } },
         };
 
-        static IEnumerable<string> Graphs() => AssetDatabase.FindAssets("t:Shader", new[] { "Assets/Examples" })
-            .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".shadergraph")).DefaultIfEmpty("(no example graphs)");
+        static IEnumerable<string> Graphs() => AssetDatabase
+            .FindAssets("t:Shader", new[] { "Assets/Examples", "Packages/com.clrain.shadergraph-masternodes" }.Where(AssetDatabase.IsValidFolder).ToArray())
+            .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".shadergraph"));
 
         [TestCaseSource(nameof(Graphs))]
         public void EveryPassCompiles(string path)
         {
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
-            if (shader == null) Assert.Ignore("Example graphs are only part of the repository, not of the package.");
+            Assert.IsNotNull(shader);
 
             var errors = new StringBuilder();
             var data = ShaderUtil.GetShaderData(shader);

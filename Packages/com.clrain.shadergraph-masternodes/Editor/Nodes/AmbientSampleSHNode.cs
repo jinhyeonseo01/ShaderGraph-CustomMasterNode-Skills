@@ -1,53 +1,32 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
 using UnityEngine;
-using UnityEditor.ShaderGraph;
-
-
 
 namespace UnityEditor.ShaderGraph
 {
-    [Title("Input", "Lighting", "Ambient SampleSH")]// "Lighting", 
-    class AmbientSampleSHNode : CodeFunctionNode
+    /// <summary>Ambient light from light probes or the environment. Ignores lightmaps and Adaptive Probe Volumes: use Baked GI for those.</summary>
+    [Title("Input", "Lighting", "Ambient SampleSH")]
+    class AmbientSampleSHNode : LightingNode
     {
         public AmbientSampleSHNode()
         {
             name = "Ambient SampleSH";
-            synonyms = new string[] { "main_light" };
+            synonyms = new[] { "probe", "spherical harmonics" };
         }
 
-        public override bool hasPreview { get { return false; } }
-
-        protected override MethodInfo GetFunctionToConvert()
-        {
-            return GetType().GetMethod("AmbientSampleSH", BindingFlags.Static | BindingFlags.NonPublic);
-        }
+        protected override MethodInfo GetFunctionToConvert() => Function(nameof(AmbientSampleSH));
 
         static string AmbientSampleSH(
-            [Slot(0, Binding.WorldSpaceNormal)] Vector3 normalWS,
-            [Slot(1, Binding.None)] out Vector3 ambient)
+            [Slot(0, Binding.WorldSpaceNormal)] Vector3 NormalWS,
+            [Slot(1, Binding.None)] out Vector3 Ambient)
         {
-            ambient = default;
+            Ambient = default;
 
-            return
-@"
+            return @"
 {
-    // occlusion 값을 노드 입력으로 받을 수도 있지만 여기서는 고정 1.0(=차폐 없음)으로 예시
-
-
-    ambient = $precision3(1,1,1);
-
-    #ifndef SHADERGRAPH_PREVIEW  // SHADERGRAPH_PREVIEW (프리뷰 모드)
-
-    ambient = SampleSH(normalWS);
-
-    #endif
-}
-";
-
+    Ambient = MasterNodes_AmbientSH(NormalWS);
+}";
         }
     }
-
-
 }
 #endif

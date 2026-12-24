@@ -17,8 +17,12 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
     /// </summary>
     public class RenderPathTests
     {
+        // Custom Unlit as saved by version 1 of this package. It adds up four Additional Light nodes by index.
+        const string k_Version1 = "Version 1 Custom Unlit";
+        const string k_Version1Path = "Packages/com.clrain.shadergraph-masternodes/Tests/Editor/Graphs/" + k_Version1 + ".shadergraph";
+
         // The first entry is URP's own Lit, which shows that the setup itself is comparable.
-        static readonly string[] s_Materials = { "URP Lit Material", "Custom Lit Material", "Custom Unlit Material" };
+        static readonly string[] s_Materials = { "URP Lit Material", "Custom Lit Material", "Custom Unlit Material", k_Version1 };
         static readonly RenderingMode[] s_OtherPaths = { RenderingMode.ForwardPlus, RenderingMode.Deferred, RenderingMode.DeferredPlus };
 
         const int k_Size = 128;
@@ -65,7 +69,9 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
 
             for (int i = 0; i < s_Materials.Length; i++)
             {
-                var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/Examples/Materials/{s_Materials[i]}.mat");
+                var material = s_Materials[i] == k_Version1
+                    ? Keep(new Material(AssetDatabase.LoadAssetAtPath<Shader>(k_Version1Path)))
+                    : AssetDatabase.LoadAssetAtPath<Material>($"Assets/Examples/Materials/{s_Materials[i]}.mat");
                 if (material == null) Assert.Ignore("Example materials are only part of the repository, not of the package.");
                 var sphere = Keep(GameObject.CreatePrimitive(PrimitiveType.Sphere));
                 sphere.transform.position = new Vector3(i * k_Spacing, 0, 0);
@@ -87,7 +93,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
             // before the lights of the spheres in the light list of the scene.
             m_FarLights = Create("Far lights");
             for (int i = 0; i < 8; i++)
-                AddPointLight(m_FarLights.transform, new Vector3(i % 3 * k_Spacing, 0, -8 - i * 0.1f), Color.white, 5, 10);
+                AddPointLight(m_FarLights.transform, new Vector3(i % s_Materials.Length * k_Spacing, 0, -8 - i * 0.1f), Color.white, 5, 10);
             m_FarLights.SetActive(false);
         }
 
@@ -104,29 +110,37 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
         [Test]
         public void LooksTheSameAsForward([ValueSource(nameof(s_Materials))] string material, [ValueSource(nameof(s_OtherPaths))] RenderingMode path)
         {
-            Compare(material, Render(RenderingMode.Forward, false), Render(path, false));
+            Compare(Render(RenderingMode.Forward, false)[Index(material)], Render(path, false)[Index(material)]);
         }
 
         // The index of an additional light is per object in Forward but per scene in Forward+.
         [Test]
         public void IgnoresLightsOutOfReach([ValueSource(nameof(s_Materials))] string material, [Values(RenderingMode.Forward, RenderingMode.ForwardPlus)] RenderingMode path)
         {
-            Compare(material, Render(path, false), Render(path, true));
+            Compare(Render(path, false)[Index(material)], Render(path, true)[Index(material)]);
+        }
+
+        [Test]
+        public void AdditionalLightsNodeEqualsIndexedNodes([Values(RenderingMode.Forward, RenderingMode.ForwardPlus)] RenderingMode path)
+        {
+            var images = Render(path, false);
+            Compare(images[Index(k_Version1)], images[Index("Custom Unlit Material")]);
         }
 
         // Guards the tests above against comparing images in which the lights do nothing.
         [Test]
         public void IsLit([ValueSource(nameof(s_Materials))] string material)
         {
-            var pixels = Render(RenderingMode.Forward, false)[Array.IndexOf(s_Materials, material)];
+            var pixels = Render(RenderingMode.Forward, false)[Index(material)];
             Color left = pixels[k_Size / 2 * k_Size + k_Size * 32 / 100], right = pixels[k_Size / 2 * k_Size + k_Size * 68 / 100];
             Assert.Greater(left.r - left.g, 0.1f, $"The red light on the left is missing: {left}");
             Assert.Greater(right.g - right.r, 0.1f, $"The green light on the right is missing: {right}");
         }
 
-        static void Compare(string material, Color[][] expected, Color[][] actual)
+        static int Index(string material) => Array.IndexOf(s_Materials, material);
+
+        static void Compare(Color[] expected, Color[] actual)
         {
-            int index = Array.IndexOf(s_Materials, material);
             double sum = 0;
             int count = 0;
             for (int y = 0; y < k_Size; y++)
@@ -135,7 +149,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
                 // A sphere fills half of the image. Stay clear of its anti-aliased edge.
                 var p = new Vector2(x + 0.5f, y + 0.5f) / k_Size * 2 - Vector2.one;
                 if (p.magnitude > 0.45f) continue;
-                Color a = expected[index][y * k_Size + x], b = actual[index][y * k_Size + x];
+                Color a = expected[y * k_Size + x], b = actual[y * k_Size + x];
                 sum += Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b));
                 count++;
             }

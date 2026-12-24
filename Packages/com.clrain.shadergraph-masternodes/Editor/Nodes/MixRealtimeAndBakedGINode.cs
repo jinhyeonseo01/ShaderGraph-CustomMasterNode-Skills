@@ -1,58 +1,34 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
 using UnityEngine;
-using UnityEditor.ShaderGraph;
-
-
 
 namespace UnityEditor.ShaderGraph
 {
-    [Title("Input", "Lighting", "Mix Realtime And BakedGI")]// "Lighting", 
-    class MixRealtimeAndBakedGINode : CodeFunctionNode
+    /// <summary>Removes the main light from the lightmap where it is in shadow. Only changes anything with Subtractive lighting.</summary>
+    [Title("Input", "Lighting", "Mix Realtime And BakedGI")]
+    class MixRealtimeAndBakedGINode : LightingNode
     {
         public MixRealtimeAndBakedGINode()
         {
             name = "Mix Realtime And BakedGI";
-            synonyms = new string[] { "main_light" };
+            synonyms = new[] { "subtractive" };
         }
 
-        public override bool hasPreview { get { return false; } }
-
-        protected override MethodInfo GetFunctionToConvert()
-        {
-            return GetType().GetMethod("MixRealtimeAndBakedGIFunc", BindingFlags.Static | BindingFlags.NonPublic);
-        }
+        protected override MethodInfo GetFunctionToConvert() => Function(nameof(MixRealtimeAndBakedGIFunc));
 
         static string MixRealtimeAndBakedGIFunc(
-            [Slot(0, Binding.None)] Vector1 shadowAtten,
-            [Slot(1, Binding.WorldSpaceNormal)] Vector3 normalWS,
-            [Slot(2, Binding.None)] Vector3 bakedGI,
-            [Slot(3, Binding.None)] out Vector3 result)
+            [Slot(0, Binding.None, 1, 1, 1, 1)] Vector1 ShadowAttenuation,
+            [Slot(1, Binding.WorldSpaceNormal)] Vector3 NormalWS,
+            [Slot(2, Binding.None)] Vector3 BakedGI,
+            [Slot(3, Binding.None)] out Vector3 Result)
         {
-            result = default;
+            Result = default;
 
-            return
-@"
+            return @"
 {
-    // occlusion 값을 노드 입력으로 받을 수도 있지만 여기서는 고정 1.0(=차폐 없음)으로 예시
-
-
-    result = $precision3(1,1,1);
-
-    #ifndef SHADERGRAPH_PREVIEW  // SHADERGRAPH_PREVIEW (프리뷰 모드)
-
-        Light light = GetMainLight();
-		light.shadowAttenuation = shadowAtten;
-		MixRealtimeAndBakedGI(light, normalWS, bakedGI);
-		result = bakedGI;
-
-    #endif
-}
-";
-
+    Result = MasterNodes_MixRealtimeAndBakedGI(ShadowAttenuation, NormalWS, BakedGI);
+}";
         }
     }
-
-
 }
 #endif

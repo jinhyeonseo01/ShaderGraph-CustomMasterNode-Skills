@@ -1,88 +1,42 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
 using UnityEngine;
-using UnityEditor.ShaderGraph;
-
-
 
 namespace UnityEditor.ShaderGraph
 {
-    [Title("Input", "Lighting", "Additional Light")]// "Lighting", 
-    class AdditionalLightNode : CodeFunctionNode
+    /// <summary>One of the additional lights that reach this pixel, black if there are fewer. To add up all of them, use Additional Lights.</summary>
+    [Title("Input", "Lighting", "Additional Light")]
+    class AdditionalLightNode : LightingNode
     {
         public AdditionalLightNode()
         {
             name = "Additional Light";
-            synonyms = new string[] { "main_light" };
+            synonyms = new[] { "point", "spot" };
         }
 
-        public override bool hasPreview { get { return false; } }
-
-        protected override MethodInfo GetFunctionToConvert()
-        {
-            return GetType().GetMethod("AdditionalLight", BindingFlags.Static | BindingFlags.NonPublic);
-        }
+        protected override MethodInfo GetFunctionToConvert() => Function(nameof(AdditionalLight));
 
         static string AdditionalLight(
-            [Slot(0, Binding.None)] Vector1 index,
+            [Slot(0, Binding.None)] Vector1 Index,
             [Slot(1, Binding.WorldSpacePosition)] Vector3 PositionWS,
-            [Slot(2, Binding.None)] Vector4 shadowCoord,
-            [Slot(3, Binding.None)] Vector4 shadowMask,
+            [Slot(3, Binding.None, 1, 1, 1, 1)] Vector4 ShadowMask,
             [Slot(4, Binding.None)] out Vector3 Direction,
             [Slot(5, Binding.None)] out Vector4 Color,
             [Slot(6, Binding.None)] out Vector1 DistanceAttenuation,
             [Slot(7, Binding.None)] out Vector1 ShadowAttenuation,
-            [Slot(8, Binding.None)] out Vector1 layerMask)
+            [Slot(8, Binding.None)] out Vector1 LayerMatch)
         {
             Direction = default;
             Color = default;
             DistanceAttenuation = default;
             ShadowAttenuation = default;
-            layerMask = default;
+            LayerMatch = default;
 
-            return
-@"
+            return @"
 {
-    // occlusion 값을 노드 입력으로 받을 수도 있지만 여기서는 고정 1.0(=차폐 없음)으로 예시
-
-
-    Color = $precision4(1, 1, 1, 1);
-    Direction = $precision3(-0.707, 0.707, 0);
-    ShadowAttenuation = 1;
-    DistanceAttenuation = 1;
-    layerMask = 0;
-
-    #ifndef SHADERGRAPH_PREVIEW  // SHADERGRAPH_PREVIEW (프리뷰 모드)
-
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"" // Added first
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl""
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl""
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl""
-
-
-    Light light = GetAdditionalLight(uint(index), PositionWS, shadowMask);
-
-    $precision2 normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(TransformWorldToHClip(PositionWS));
-    #if defined(_SCREEN_SPACE_OCCLUSION) && !defined(_SURFACE_TYPE_TRANSPARENT)
-        AmbientOcclusionFactor aoFactor = CreateAmbientOcclusionFactor(normalizedScreenSpaceUV, 1);
-        if (IsLightingFeatureEnabled(DEBUGLIGHTINGFEATUREFLAGS_AMBIENT_OCCLUSION))
-            light.color *= aoFactor.directAmbientOcclusion;
-    #endif
-
-
-    Color = $precision4(light.color.xyz, 1);
-    Direction = light.direction;
-    ShadowAttenuation = light.shadowAttenuation;
-    DistanceAttenuation = light.distanceAttenuation;
-    layerMask = light.layerMask;
-
-    #endif
-}
-";
-
+    MasterNodes_AdditionalLight(Index, PositionWS, ShadowMask, Direction, Color, DistanceAttenuation, ShadowAttenuation, LayerMatch);
+}";
         }
     }
-
-
 }
 #endif

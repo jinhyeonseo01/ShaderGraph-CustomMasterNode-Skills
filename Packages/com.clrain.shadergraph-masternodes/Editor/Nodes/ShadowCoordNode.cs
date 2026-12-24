@@ -1,65 +1,32 @@
 #if UNITY_6000_7_OR_NEWER
 using System.Reflection;
 using UnityEngine;
-using UnityEditor.ShaderGraph;
-
-
 
 namespace UnityEditor.ShaderGraph
 {
-    [Title("Input", "Lighting", "Shadow Coord")]// "Lighting", 
-    class ShadowCoordNode : CodeFunctionNode
+    /// <summary>The main light shadow map position, for Main Light Direct.</summary>
+    [Title("Input", "Lighting", "Shadow Coord")]
+    class ShadowCoordNode : LightingNode
     {
         public ShadowCoordNode()
         {
             name = "Shadow Coord";
-            synonyms = new string[] { "main_light" };
+            synonyms = new[] { "shadow map" };
         }
 
-        public override bool hasPreview { get { return false; } }
-
-        protected override MethodInfo GetFunctionToConvert()
-        {
-            return GetType().GetMethod("ShadowCoord", BindingFlags.Static | BindingFlags.NonPublic);
-        }
+        protected override MethodInfo GetFunctionToConvert() => Function(nameof(ShadowCoord));
 
         static string ShadowCoord(
-            [Slot(0, Binding.WorldSpacePosition)] Vector3 positionWS,
-            [Slot(1, Binding.None)] out Vector4 shadowCoord)
+            [Slot(0, Binding.WorldSpacePosition)] Vector3 PositionWS,
+            [Slot(1, Binding.None)] out Vector4 Coord)
         {
-            shadowCoord = default;
+            Coord = default;
 
-            return
-@"
+            return @"
 {
-    // occlusion 값을 노드 입력으로 받을 수도 있지만 여기서는 고정 1.0(=차폐 없음)으로 예시
-
-
-    shadowCoord = $precision4(0,0,0,0);
-
-    #ifndef SHADERGRAPH_PREVIEW  // SHADERGRAPH_PREVIEW (프리뷰 모드)
-
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"" // Added first
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl""
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl""
-    #include ""Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl""
-
-    
-    #if defined(_MAIN_LIGHT_SHADOWS_SCREEN) && !defined(_SURFACE_TYPE_TRANSPARENT)
-        shadowCoord = ComputeScreenPos(TransformWorldToHClip(positionWS));
-    #elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)
-        shadowCoord = TransformWorldToShadowCoord(positionWS);
-    #else
-        shadowCoord = $precision4(0, 0, 0, 0);
-    #endif
-
-    #endif
-}
-";
-
+    Coord = MasterNodes_ShadowCoord(PositionWS);
+}";
         }
     }
-
-
 }
 #endif
