@@ -33,14 +33,7 @@
             "m_Id": "b1819878c7b340a7a6cc3143ce5576a9"
         }
     ],
-    "m_GroupDatas": [
-        {
-            "m_Id": "0251c5406ba34893904adf61d579b06e"
-        },
-        {
-            "m_Id": "9a98bb562d294236a6d64defa6a3d8c8"
-        }
-    ],
+    "m_GroupDatas": [],
     "m_StickyNoteDatas": [],
     "m_Edges": [
         {
@@ -88,8 +81,8 @@
     ],
     "m_VertexContext": {
         "m_Position": {
-            "x": 765.0,
-            "y": 110.99998474121094
+            "x": 0.0,
+            "y": 0.0
         },
         "m_Blocks": [
             {
@@ -105,8 +98,8 @@
     },
     "m_FragmentContext": {
         "m_Position": {
-            "x": 765.0,
-            "y": 316.0000305175781
+            "x": 0.0,
+            "y": 220.0
         },
         "m_Blocks": [
             {
@@ -138,17 +131,6 @@
             "m_Id": "708eb7ef0b694104b5ae44944ec558af"
         }
     ]
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.GroupData",
-    "m_ObjectId": "0251c5406ba34893904adf61d579b06e",
-    "m_Title": "Main Light Node",
-    "m_Position": {
-        "x": -1016.0,
-        "y": 284.9999694824219
-    }
 }
 
 {
@@ -216,7 +198,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -700.0,
-            "y": 150.0,
+            "y": 120.0,
             "width": 200.0,
             "height": 120.0
         }
@@ -571,17 +553,6 @@
 
 {
     "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.GroupData",
-    "m_ObjectId": "9a98bb562d294236a6d64defa6a3d8c8",
-    "m_Title": "Use Example",
-    "m_Position": {
-        "x": -512.9999389648438,
-        "y": 102.99998474121094
-    }
-}
-
-{
-    "m_SGVersion": 0,
     "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
     "m_ObjectId": "9f6c9599485946e8a6ea37e72c615a6f",
     "m_Id": 0,
@@ -632,7 +603,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -700.0,
-            "y": 300.0,
+            "y": 280.0,
             "width": 200.0,
             "height": 120.0
         }
@@ -703,7 +674,7 @@
         "m_Position": {
             "serializedVersion": "2",
             "x": -420.0,
-            "y": 200.0,
+            "y": 180.0,
             "width": 200.0,
             "height": 120.0
         }
