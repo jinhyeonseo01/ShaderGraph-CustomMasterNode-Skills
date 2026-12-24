@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.0.0-pre.1] - Unreleased
+## [2.0.0] - 2026-12-24
 
 ### Changed
 - The package is now `com.clrain.shadergraph-masternodes` and lives in `Packages/`. Remove `com.clrain.customshadergraph` first: with both installed, the same classes are defined twice and the URP editor assembly does not compile.

@@ -14,7 +14,7 @@
    with a point light. `RenderPathTests.cs` compares the paths in code.
 
 The tests are in `Assets/Tests/Editor/` of the repository, not in the installed package. See
-https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight.
+https://github.com/jinhyeonseo01/ShaderGraph-CustomMasterNode-Skills.
 
 Steps 1 to 5 as an editor script (public API only, so it can be in any Editor folder):
 
