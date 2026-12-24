@@ -22,7 +22,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
         const string k_Version1 = "Version 1 Custom Unlit";
         const string k_CustomPasses = "Custom Lit Passes Material";
         const string k_CustomPassesNoRim = "Lit Custom Passes Without Rim";
-        const string k_TestGraphs = "Packages/com.clrain.shadergraph-masternodes/Tests/Editor/Graphs/";
+        const string k_TestGraphs = "Assets/Tests/Editor/Graphs/";
 
         const string k_Outline = "Custom Outline Material";
         const string k_Template = "Custom Template Material";
@@ -83,7 +83,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
                 var material = testGraph != null
                     ? Keep(new Material(testGraph))
                     : AssetDatabase.LoadAssetAtPath<Material>($"Assets/Examples/Materials/{s_Materials[i]}.mat");
-                if (material == null) Assert.Ignore("Example materials are only part of the repository, not of the package.");
+                Assert.IsNotNull(material, s_Materials[i]);
                 if (s_Materials[i] == k_Outline)
                 {
                     // The default outline is thinner than a pixel of these small images, and black like the background.

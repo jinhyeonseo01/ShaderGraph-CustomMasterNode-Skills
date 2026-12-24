@@ -19,7 +19,7 @@
 - Keyword Switch node, which declares a `multi_compile` keyword from a node.
 - Extra Keywords in Lit + Keywords: `multi_compile` keywords without a Blackboard keyword.
 - Additional Lights node, which adds up every light and works in Forward+.
-- Tests for compilation, rendering paths and package structure.
+- Tests for compilation, rendering paths and package structure. They are in the repository, not in the package.
 
 ### Fixed
 - Unlit + Lights was a flat gray in Deferred and Deferred+.

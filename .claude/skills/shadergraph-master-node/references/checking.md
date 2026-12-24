@@ -9,9 +9,12 @@
 4. **Read the generated shader**: select the graph asset > **View Generated Shader**. Search for the new include, keyword or define,
    and check that it is in the intended passes only.
 5. **Compile the variants.** Unity compiles on demand, so a graph without errors may still have broken variants.
-   `Tests/Editor/ShaderCompileTests.cs` compiles every pass with the keyword sets that URP combines.
+   `ShaderCompileTests.cs` compiles every pass with the keyword sets that URP combines.
 6. **Look at it** in Forward, Forward+ and Deferred (Universal Renderer asset > Rendering Path), opaque and transparent, with a shadow on it and
-   with a point light. `Tests/Editor/RenderPathTests.cs` compares the paths in code.
+   with a point light. `RenderPathTests.cs` compares the paths in code.
+
+The tests are in `Assets/Tests/Editor/` of the repository, not in the installed package. See
+https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight.
 
 Steps 1 to 5 as an editor script (public API only, so it can be in any Editor folder):
 

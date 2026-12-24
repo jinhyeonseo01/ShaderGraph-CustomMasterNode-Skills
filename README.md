@@ -223,8 +223,9 @@ sealed class MyLitSubTarget : WrapperSubTarget<UniversalLitSubTarget>
 
 | 위치 | 내용 |
 |---|---|
-| [`Packages/com.clrain.shadergraph-masternodes`](./Packages/com.clrain.shadergraph-masternodes) | 설치되는 패키지: 마스터 노드, 노드, HLSL, 테스트 |
+| [`Packages/com.clrain.shadergraph-masternodes`](./Packages/com.clrain.shadergraph-masternodes) | 설치되는 패키지: 마스터 노드, 노드, HLSL |
 | [`Assets/Examples`](./Assets/Examples) | 예제 씬, 그래프, 머티리얼 |
+| [`Assets/Tests`](./Assets/Tests) | 컴파일, 렌더링 경로, 패키지 구조 테스트 |
 | [`.claude/skills`](./.claude/skills) | AI 에이전트용 Skill |
 | [`docs`](./docs) | 개편 계획과 이미지 |
 

@@ -21,7 +21,7 @@ URP Shader Graph에 나만의 마스터 노드를 추가하는 방법을 예제�
 - 조명 키워드가 없으면 Unlit 셰이더는 그림자와 추가 조명 값을 받지 못합니다. `Unlit + Lights`의 `s_LightKeywords`가 주입하는 목록입니다. URP 17.7의 순정 Unlit에도 비슷한 `Keep Lighting Variants` 옵션이 있습니다.
 - Unlit + Lights, Toon, Custom Blocks는 GBuffer 패스가 없습니다. GBuffer에 넣으면 URP가 조명을 다시 계산해 직접 만든 조명이 사라지기 때문입니다. Deferred에서는 조명 계산 뒤에 Forward로 그려집니다.
 - 외곽선 패스는 깊이 프리패스에 들어가지 않습니다. 투명 재질에는 추가되지 않습니다.
-- 자체 템플릿은 URP 템플릿의 복사본에서 시작합니다. URP를 올린 뒤에는 `OwnTemplateHasTheCommandsOfUrp` 테스트가 빠진 명령을 알려 줍니다.
+- 자체 템플릿은 URP 템플릿의 복사본에서 시작합니다. URP를 올린 뒤에는 저장소의 `OwnTemplateHasTheCommandsOfUrp` 테스트가 빠진 명령을 알려 줍니다.
 
 만드는 메뉴: **Assets > Create > Shader Graph > URP**. 이 패키지가 추가한 마스터 노드, 메뉴, 조명 노드는 이름이 모두 `CustomMasterNode - `로 시작합니다.
 

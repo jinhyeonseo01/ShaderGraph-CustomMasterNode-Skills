@@ -11,13 +11,12 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
     /// <summary>Checks the passes and keywords that each master node generates.</summary>
     public class MasterNodeTests
     {
-        const string k_TestGraphs = "Packages/com.clrain.shadergraph-masternodes/Tests/Editor/Graphs/";
+        const string k_TestGraphs = "Assets/Tests/Editor/Graphs/";
         const string k_ExampleGraphs = "Assets/Examples/Shaders/";
 
         static ShaderData.Subshader Load(string path, out Shader shader)
         {
             shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
-            if (shader == null && path.StartsWith("Assets/")) Assert.Ignore("Example graphs are only part of the repository, not of the package.");
             Assert.IsNotNull(shader, path);
             return ShaderUtil.GetShaderData(shader).GetSubshader(0);
         }

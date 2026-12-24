@@ -40,4 +40,4 @@ The files are dependencies of the graph, so saving one rebuilds it.
 ## After a URP update
 
 Compare the commands of both files. Any command missing from yours is a feature that silently stops working. The test
-`OwnTemplateHasTheCommandsOfUrp` in `Tests/Editor/MasterNodeTests.cs` does this for the sample and can be copied.
+`OwnTemplateHasTheCommandsOfUrp` in `Assets/Tests/Editor/MasterNodeTests.cs` of the repository (not in the package) does this for the sample and can be copied.

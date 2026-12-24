@@ -25,7 +25,7 @@ namespace Clrain.ShaderGraphMasterNodes.Tests
         };
 
         static IEnumerable<string> Graphs() => AssetDatabase
-            .FindAssets("t:Shader", new[] { "Assets/Examples", "Packages/com.clrain.shadergraph-masternodes" }.Where(AssetDatabase.IsValidFolder).ToArray())
+            .FindAssets("t:Shader", new[] { "Assets/Examples", "Assets/Tests" })
             .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".shadergraph"));
 
         [TestCaseSource(nameof(Graphs))]
