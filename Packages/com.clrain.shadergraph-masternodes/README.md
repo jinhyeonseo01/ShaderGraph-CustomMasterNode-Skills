@@ -1,7 +1,7 @@
-# Shader Graph Master Node Cookbook
+# Shader Graph Custom Master Node – Guide & Skills
 
 URP Shader Graph에 나만의 마스터 노드를 추가하는 방법을 예제로 보여주는 패키지입니다.
-설치와 사용법은 [저장소 README](https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-Shadow)를 참고하세요.
+설치와 사용법은 [저장소 README](https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight)를 참고하세요.
 
 | 마스터 노드 | 보여주는 것 | 먼저 볼 파일 |
 |---|---|---|

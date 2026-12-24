@@ -1,0 +1,14 @@
+{
+  "name": "clrain-shadergraph",
+  "owner": { "name": "Clrain" },
+  "metadata": { "description": "Skills for building custom Shader Graph master nodes in Unity URP." },
+  "plugins": [
+    {
+      "name": "shadergraph-master-node",
+      "description": "Build, change and debug custom master nodes for URP Shader Graph, starting from tested samples.",
+      "source": "./",
+      "strict": false,
+      "skills": ["./.claude/skills/shadergraph-master-node"]
+    }
+  ]
+}

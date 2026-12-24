@@ -1,10 +1,10 @@
 {
     "name": "com.clrain.shadergraph-masternodes",
     "version": "2.0.0-pre.1",
-    "displayName": "Shader Graph Master Node Cookbook",
-    "description": "Step-by-step examples for adding your own master nodes to URP Shader Graph.\nInstead of copying URP code, each example wraps the stock Lit target and changes only what it needs: injecting keywords, replacing the fragment function, adding blocks, passes or compile templates.\nRemove com.clrain.customshadergraph (1.x) before installing this package.",
+    "displayName": "Shader Graph Custom Master Node",
+    "description": "Step-by-step examples for adding your own master nodes to URP Shader Graph.\nInstead of copying URP code, each example wraps a stock master node and changes only what it needs: injecting keywords, replacing the fragment function, adding blocks, passes or compile templates.\nRemove com.clrain.customshadergraph (1.x) before installing this package.",
     "unity": "6000.7",
-    "documentationUrl": "https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-Shadow",
+    "documentationUrl": "https://github.com/jinhyeonseo01/Unity-CustomShaderGraph-Unlit-With-ShadowLight",
     "author": {
         "name": "Clrain",
         "email": "jin_hyeon_seo_01@naver.com"

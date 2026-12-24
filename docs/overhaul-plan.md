@@ -8,8 +8,8 @@
 
 | 항목 | 현재 | 제안 |
 |---|---|---|
-| 프로젝트 이름 | Unity Custom ShaderGraph-Unlit-With-Shadow | **Shader Graph Master Node Cookbook** |
-| 저장소 이름 | Unity-CustomShaderGraph-Unlit-With-ShadowLight | `ShaderGraph-MasterNode-Cookbook` |
+| 프로젝트 이름 | Unity Custom ShaderGraph-Unlit-With-Shadow | **Shader Graph Custom Master Node – Guide & Skills** (셰이더 그래프 커스텀 마스터 노드 – 가이드 & 스킬) |
+| 저장소 이름 | Unity-CustomShaderGraph-Unlit-With-ShadowLight | `ShaderGraph-Custom-MasterNode` (아직 바꾸지 않음) |
 | 패키지 ID | `com.clrain.customshadergraph` | `com.clrain.shadergraph-masternodes` |
 | 버전 | 1.3.1 | 2.0.0 (호환이 깨지는 변경) |
 
@@ -102,7 +102,7 @@ Packages/com.clrain.shadergraph-masternodes/
 ├─ Documentation~/     단계별 가이드
 └─ Tests/Editor/       별도 asmdef, 공개 API만 사용
 Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용)
-.agents/skills/        마스터 노드 제작 Skill
+.claude/skills/        마스터 노드 제작 Skill
 ```
 
 ## 5. 마스터 노드 예제
@@ -145,7 +145,12 @@ Assets/Examples/       비교 씬과 머티리얼 (저장소를 받은 사람용
 
 ### 진행 상황
 
-0~6단계 완료. 테스트 전체 통과. 다음은 7단계. 8번 예제의 2D 씬 렌더러 교체는 7단계의 예제 씬 작업에서 한다.
+0~6단계 완료. 테스트 전체 통과. 7단계는 예제 씬, Skill, README를 마쳤다. 가이드 문서는 Skill의 참고 문서가 겸한다.
+
+남은 것: `GraphTemplates`(새 그래프 창의 시작용 그래프), 8번 예제의 2D 씬 렌더러 교체.
+
+- **Skill 검증 [실측].** 스타터를 `Assets`에 그대로 복사해 컴파일하고, 그래프를 만들어 모든 패스와 렌더링 결과를 확인했다.
+- **예제 씬은 Forward+를 쓴다.** `PC_Renderer`를 Forward에서 바꿨다. Forward는 오브젝트마다 추가 조명 수가 제한되어 샘플 비교가 어긋난다.
 
 구현하면서 새로 알게 된 것:
 
